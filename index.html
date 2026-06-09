@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>ป้ายหน้าซองสาร · Chemical Label</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface2: #f1f5f9;
+  --border: rgba(0,0,0,.08);
+  --border2: rgba(0,0,0,.13);
+  --accent: #16a34a;
+  --accent2: #0891b2;
+  --accent3: #d97706;
+  --text: #0f172a;
+  --text2: #475569;
+  --text3: #94a3b8;
+  --label-bg: #ffffff;
+  --label-stripe: #f1f5f9;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --thai: 'Sarabun', sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+body {
+  background: var(--bg);
+  font-family: var(--thai);
+  min-height: 100vh;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Grain overlay — disabled in light mode */
+body::before {
+  display: none;
+}
+
+/* ——— Header ——— */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .9rem;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: var(--mono);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--text);
+}
+
+.logo-sub {
+  font-size: .65rem;
+  color: var(--text3);
+  letter-spacing: .08em;
+  font-family: var(--mono);
+}
+
+.header-chip {
+  background: rgba(22,163,74,.1);
+  border: 1px solid rgba(22,163,74,.25);
+  color: var(--accent);
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  padding: .25rem .65rem;
+  border-radius: 20px;
+  font-family: var(--mono);
+}
+
+/* ——— Layout ——— */
+main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 0;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ——— Form Panel ——— */
+.form-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: visible;
+}
+
+.panel-header {
+  padding: 1.2rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.panel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.panel-header h2 {
+  font-family: var(--mono);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--text2);
+  text-transform: uppercase;
+}
+
+.panel-body {
+  padding: 1.4rem;
+}
+
+/* ——— Search ——— */
+.search-wrap {
+  position: relative;
+  margin-bottom: 1.2rem;
+}
+
+.search-wrap label {
+  display: block;
+  font-size: .65rem;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: .45rem;
+  font-family: var(--mono);
+}
+
+#inSearch {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--accent);
+  border-radius: 12px;
+  padding: .75rem 1rem .75rem 2.8rem;
+  font-family: var(--thai);
+  font-size: 1rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  -webkit-appearance: none;
+}
+
+#inSearch:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(22,163,74,.12);
+}
+
+#inSearch::placeholder { color: var(--text3); }
+
+.search-icon {
+  position: absolute;
+  left: .9rem;
+  bottom: .82rem;
+  width: 16px;
+  height: 16px;
+  color: var(--text3);
+  pointer-events: none;
+}
+
+/* ——— Autocomplete ——— */
+#acList {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(100% + 6px);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  max-height: 280px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  z-index: 9999;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  display: none;
+}
+
+#acList.open { display: block; }
+
+#acList::-webkit-scrollbar { width: 4px; }
+#acList::-webkit-scrollbar-track { background: transparent; }
+#acList::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+.ac-item {
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background .12s;
+}
+
+.ac-item:last-child { border-bottom: none; }
+.ac-item:active, .ac-item.selected { background: rgba(22,163,74,.07); }
+.ac-name { font-size: .9rem; color: var(--text); font-weight: 600; line-height: 1.35; }
+.ac-code { font-size: .7rem; color: var(--accent); font-family: var(--mono); margin-top: 3px; }
+.ac-empty { padding: 1.2rem; font-size: .88rem; color: var(--text3); text-align: center; }
+
+/* ——— Badge matched ——— */
+.matched-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: rgba(22,163,74,.08);
+  border: 1px solid rgba(22,163,74,.25);
+  color: var(--accent);
+  font-size: .68rem;
+  font-weight: 700;
+  padding: .25rem .65rem;
+  border-radius: 20px;
+  margin-top: .5rem;
+  font-family: var(--mono);
+  letter-spacing: .06em;
+}
+
+.matched-badge.hidden { display: none; }
+
+/* ——— Fields ——— */
+.field {
+  margin-bottom: 1rem;
+}
+
+.field label {
+  display: block;
+  font-size: .65rem;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: .4rem;
+  font-family: var(--mono);
+}
+
+.field input, .field select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border2);
+  border-radius: 10px;
+  padding: .65rem 1rem;
+  font-family: var(--thai);
+  font-size: .95rem;
+  color: var(--text2);
+  outline: none;
+  transition: border-color .2s;
+  -webkit-appearance: none;
+}
+
+.field input[readonly] {
+  color: var(--text3);
+  cursor: default;
+}
+
+.field select {
+  color: var(--text);
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+
+.field select:focus { border-color: var(--accent2); }
+
+/* Type selector — custom pills */
+.type-pills {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+.type-pill {
+  flex: 1;
+  min-width: 60px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border2);
+  border-radius: 8px;
+  padding: .5rem .4rem;
+  font-family: var(--mono);
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--text3);
+  cursor: pointer;
+  text-align: center;
+  transition: all .18s;
+  letter-spacing: .06em;
+}
+
+.type-pill.active {
+  background: rgba(8,145,178,.1);
+  border-color: var(--accent2);
+  color: var(--accent2);
+}
+
+/* ——— Buttons ——— */
+.btn-print {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), #22c55e);
+  color: #0a1a0f;
+  border: none;
+  border-radius: 12px;
+  padding: .85rem;
+  font-family: var(--thai);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin-top: .6rem;
+  transition: opacity .2s, transform .12s;
+  letter-spacing: .02em;
+}
+
+.btn-print:active { transform: scale(.98); opacity: .85; }
+
+.btn-reset {
+  width: 100%;
+  background: transparent;
+  color: var(--text3);
+  border: 1.5px solid var(--border2);
+  border-radius: 12px;
+  padding: .7rem;
+  font-family: var(--thai);
+  font-size: .9rem;
+  cursor: pointer;
+  margin-top: .5rem;
+  transition: border-color .2s, color .2s;
+}
+
+.btn-reset:hover { border-color: var(--text3); color: var(--text2); }
+
+.btn-add {
+  width: 100%;
+  background: transparent;
+  color: var(--accent3);
+  border: 1.5px solid rgba(217,119,6,.3);
+  border-radius: 12px;
+  padding: .7rem;
+  font-family: var(--thai);
+  font-size: .9rem;
+  cursor: pointer;
+  margin-top: .5rem;
+  transition: border-color .2s, color .2s, background .2s;
+  font-weight: 600;
+}
+
+.btn-add:hover { border-color: var(--accent3); background: rgba(217,119,6,.05); }
+
+/* ——— Modal ——— */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  backdrop-filter: blur(6px);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.35);
+  animation: modalIn .2s ease;
+}
+
+@keyframes modalIn {
+  from { opacity:0; transform: scale(.94) translateY(10px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  padding: 1.1rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: .2rem .4rem;
+  border-radius: 6px;
+  transition: color .15s, background .15s;
+}
+
+.modal-close:hover { color: var(--text); background: var(--surface2); }
+
+.modal-body { padding: 1.4rem; }
+
+/* Divider */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.2rem 0;
+}
+
+/* ——— Preview ——— */
+.preview-wrap { position: sticky; top: 80px; }
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.preview-title {
+  font-family: var(--mono);
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.preview-scale {
+  font-family: var(--mono);
+  font-size: .62rem;
+  color: var(--text3);
+  letter-spacing: .06em;
+}
+
+/* ——— Label Card ——— */
+.label-card {
+  background: var(--label-bg);
+  border: 1px solid rgba(0,0,0,.12);
+  border-radius: 18px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  box-shadow: 0 8px 40px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.06);
+  position: relative;
+}
+
+/* Corner accent */
+.label-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+}
+
+.label-topbar {
+  padding: 1rem 1.4rem .9rem;
+  border-bottom: 1px solid rgba(0,0,0,.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0,0,0,.02);
+}
+
+.label-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label-title {
+  font-family: var(--mono);
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: .15em;
+}
+
+.label-subtitle {
+  font-size: .62rem;
+  color: var(--text3);
+  letter-spacing: .06em;
+}
+
+.label-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.label-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.label-dots span:nth-child(1) { background: #ff5f57; }
+.label-dots span:nth-child(2) { background: #febc2e; }
+.label-dots span:nth-child(3) { background: #28c840; }
+
+.label-body {
+  padding: 1.5rem 1.4rem 1.2rem;
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+
+.label-info { flex: 1; min-width: 0; }
+
+.field-block { margin-bottom: 1rem; }
+
+.field-block .flabel {
+  font-size: .58rem;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-bottom: .25rem;
+  font-family: var(--mono);
+}
+
+.field-block .fvalue {
+  font-family: var(--mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: .02em;
+  word-break: break-all;
+  line-height: 1.2;
+}
+
+.field-block .fvalue.small {
+  font-size: .88rem;
+  line-height: 1.45;
+  font-family: var(--thai);
+  font-weight: 600;
+  color: #475569;
+}
+
+.qr-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  flex-shrink: 0;
+}
+
+.qr-box {
+  background: #fff;
+  border-radius: 10px;
+  padding: 6px;
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  overflow: hidden;
+}
+
+.qr-box img, .qr-box canvas {
+  width: 96px !important;
+  height: 96px !important;
+  display: block;
+  border-radius: 2px;
+}
+
+.scan-hint {
+  font-size: .55rem;
+  color: var(--text3);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-family: var(--mono);
+}
+
+/* Status row */
+.label-status {
+  padding: .6rem 1.4rem;
+  background: rgba(22,163,74,.05);
+  border-top: 1px solid rgba(22,163,74,.15);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: .3; }
+}
+
+.status-text {
+  font-family: var(--mono);
+  font-size: .62rem;
+  color: var(--accent);
+  letter-spacing: .08em;
+  flex: 1;
+}
+
+.label-footer {
+  background: rgba(0,0,0,.04);
+  padding: .65rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(0,0,0,.08);
+}
+
+.footer-text {
+  font-size: .62rem;
+  color: var(--text3);
+  font-family: var(--mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 70%;
+  letter-spacing: .04em;
+}
+
+.doc-badge {
+  background: linear-gradient(135deg, var(--accent2), #0ea5e9);
+  color: #0c1a2e;
+  font-family: var(--mono);
+  font-size: .68rem;
+  font-weight: 700;
+  padding: .22rem .65rem;
+  border-radius: 6px;
+  letter-spacing: .1em;
+  flex-shrink: 0;
+}
+
+/* Info card below label */
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  margin-top: 1.2rem;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.info-card-row {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-card-row:last-child { border-bottom: none; }
+
+.info-row-label {
+  font-family: var(--mono);
+  font-size: .6rem;
+  color: var(--text3);
+  letter-spacing: .1em;
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.info-row-val {
+  font-size: .85rem;
+  color: var(--text2);
+  word-break: break-all;
+  flex: 1;
+  line-height: 1.4;
+}
+
+.info-row-val a {
+  color: var(--accent2);
+  text-decoration: none;
+  font-size: .75rem;
+  font-family: var(--mono);
+}
+
+.info-row-val a:hover { text-decoration: underline; }
+
+/* ——— Field Row (side by side) ——— */
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.field-row .field {
+  margin-bottom: 0;
+}
+
+.field input:not([readonly]) {
+  border-color: rgba(22,163,74,.4);
+  color: var(--text);
+  cursor: text;
+}
+
+.field input:not([readonly]):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(22,163,74,.12);
+}
+
+.field input[type="date"]:not([readonly]) {
+  color-scheme: light;
+}
+
+/* ——— Label PO / Qty blocks ——— */
+.field-block-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.field-block-row .field-block {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* ——— Divider in label ——— */
+.label-divider {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,.07);
+  margin: 0 1.4rem;
+}
+
+/* ——— Stock link button ——— */
+.btn-stock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  background: rgba(8,145,178,.07);
+  border: 1.5px solid rgba(8,145,178,.25);
+  border-radius: 10px;
+  padding: .6rem 1rem;
+  color: var(--accent2);
+  font-family: var(--mono);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: .5rem;
+  transition: background .18s, border-color .18s;
+}
+
+.btn-stock:hover {
+  background: rgba(8,145,178,.13);
+  border-color: rgba(8,145,178,.5);
+}
+
+.btn-stock.disabled {
+  opacity: .35;
+  pointer-events: none;
+  cursor: default;
+}
+
+.btn-stock:not(.disabled) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ——— Responsive ——— */
+@media (max-width: 780px) {
+  main {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+    gap: 1.2rem;
+  }
+
+  .preview-wrap { position: static; }
+}
+
+/* ——— Print ——— */
+@media print {
+  body { background: #fff; }
+  header, .form-panel, .preview-header, .info-card, .label-status { display: none !important; }
+  main { display: block; padding: 0; max-width: 100%; }
+  .preview-wrap { position: static; }
+  .label-card {
+    max-width: 100%;
+    box-shadow: none;
+    border-radius: 0;
+    border: 1px solid #e2e8f0;
+    background: #ffffff !important;
+  }
+  .label-divider { display: block !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  /* Force all text black */
+  .label-card * { color: #000000 !important; }
+  .label-topbar { background: #f8fafc !important; border-bottom: 1px solid #e2e8f0 !important; }
+  .label-footer { background: #f1f5f9 !important; border-top: 1px solid #e2e8f0 !important; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🧪</div>
+    <div>
+      <div class="logo-text">CHEM·LABEL</div>
+      <div class="logo-sub">ระบบป้ายหน้าซองสาร</div>
+    </div>
+  </div>
+  <div class="header-chip">v1.4</div>
+</header>
+
+<main>
+  <!-- ===== Form ===== -->
+  <div class="form-panel">
+    <div class="panel-header">
+      <div class="panel-dot" style="background:var(--accent)"></div>
+      <h2>ค้นหาสาร</h2>
+    </div>
+    <div class="panel-body">
+
+      <div class="search-wrap">
+        <label>ชื่อสาร / รหัสสาร</label>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="search" id="inSearch" placeholder="พิมพ์ชื่อหรือรหัสสาร..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <div id="acList"></div>
+        <div class="matched-badge hidden" id="matchedBadge">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          พบสารในระบบ
+        </div>
+      </div>
+
+      <div class="field">
+        <label>รหัสสาร</label>
+        <input type="text" id="inCode" placeholder="—" readonly>
+      </div>
+
+      <div class="field">
+        <label>ชื่อสาร</label>
+        <input type="text" id="inName" placeholder="—" readonly>
+      </div>
+
+      <div class="field">
+        <label>ชื่อภาษาไทย</label>
+        <input type="text" id="inNameTh" placeholder="—" readonly>
+      </div>
+
+      <div class="field">
+        <label>Link เอกสาร</label>
+        <input type="text" id="inLink" placeholder="—" readonly>
+      </div>
+
+      <div class="field">
+        <label>ผู้จัดจำหน่าย · Supplier</label>
+        <input type="text" id="inSupplier" placeholder="—" readonly>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>วันที่ PO · PO Date</label>
+          <input type="date" id="inPoDate" oninput="update()">
+        </div>
+        <div class="field">
+          <label>จำนวน · Quantity</label>
+          <input type="text" id="inQty" placeholder="เช่น 500g, 2kg" oninput="update()">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>เลขที่ LOT · LOT No.</label>
+        <input type="text" id="inLot" placeholder="เช่น LOT2025001" oninput="update()">
+      </div>
+
+      <hr class="divider">
+
+      <div class="field">
+        <label>ประเภทเอกสาร</label>
+        <div class="type-pills">
+          <div class="type-pill active" data-type="RM" onclick="setType(this)">RM</div>
+          <div class="type-pill" data-type="PK" onclick="setType(this)">PK</div>
+          <div class="type-pill" data-type="BULK" onclick="setType(this)">BULK</div>
+          <div class="type-pill" data-type="FG" onclick="setType(this)">FG</div>
+        </div>
+      </div>
+
+      <button class="btn-print" onclick="window.print()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        พิมพ์ป้ายซอง
+      </button>
+      <button class="btn-reset" onclick="resetForm()">↺ รีเซ็ตข้อมูล</button>
+      <button class="btn-add" onclick="openAddModal()">＋ เพิ่มสารใหม่</button>
+
+    </div>
+  </div>
+
+  <!-- ===== Modal เพิ่มสาร ===== -->
+  <div id="addModal" class="modal-overlay" onclick="closeAddModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <div class="panel-dot" style="background:var(--accent3)"></div>
+          <h2 style="font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.12em;color:var(--text2);text-transform:uppercase">เพิ่มสารใหม่</h2>
+        </div>
+        <button class="modal-close" onclick="closeAddModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>รหัสสาร <span style="color:#ef4444">*</span></label>
+          <input type="text" id="newCode" placeholder="เช่น RL-X001-05" oninput="validateAddForm()">
+        </div>
+        <div class="field">
+          <label>ชื่อสาร (อังกฤษ) <span style="color:#ef4444">*</span></label>
+          <input type="text" id="newName" placeholder="เช่น Hyaluronic Acid" oninput="validateAddForm()">
+        </div>
+        <div class="field">
+          <label>ชื่อภาษาไทย</label>
+          <input type="text" id="newNameTh" placeholder="เช่น กรดไฮยาลูโรนิก">
+        </div>
+        <div class="field">
+          <label>ผู้จำหน่าย · Supplier <span style="color:#ef4444">*</span></label>
+          <input type="text" id="newSupplier" placeholder="เช่น DD-Product" oninput="validateAddForm()">
+        </div>
+        <div class="field">
+          <label>Link เอกสาร SDS</label>
+          <input type="text" id="newLink" placeholder="https://...">
+        </div>
+        <div id="addError" style="display:none;color:#ef4444;font-size:.78rem;font-family:var(--mono);margin-bottom:.5rem;padding:.5rem .8rem;background:rgba(239,68,68,.07);border-radius:8px;border:1px solid rgba(239,68,68,.2)"></div>
+        <div id="addSuccess" style="display:none;color:var(--accent);font-size:.78rem;font-family:var(--mono);margin-bottom:.5rem;padding:.5rem .8rem;background:rgba(22,163,74,.07);border-radius:8px;border:1px solid rgba(22,163,74,.2)"></div>
+        <button class="btn-print" id="btnConfirmAdd" onclick="confirmAddChemical()" style="margin-top:.2rem">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          เพิ่มสารลงฐานข้อมูล
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Preview ===== -->
+  <div class="preview-wrap">
+    <div class="preview-header">
+      <div class="preview-title">ตัวอย่างป้าย</div>
+      <div class="preview-scale">LIVE PREVIEW</div>
+    </div>
+
+    <div class="label-card">
+      <div class="label-topbar">
+        <div class="label-brand">
+          <div class="label-title">CHEMICAL LABEL</div>
+          <div class="label-subtitle">สแกน QR เพื่อดูเอกสาร</div>
+        </div>
+        <div class="label-dots"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="label-body">
+        <div class="label-info">
+          <div class="field-block">
+            <div class="flabel">รหัสสาร · ITEM CODE</div>
+            <div class="fvalue" id="dispCode">—</div>
+          </div>
+          <div class="field-block">
+            <div class="flabel">ชื่อสาร · CHEMICAL NAME</div>
+            <div class="fvalue small" id="dispName">—</div>
+          </div>
+          <div class="field-block">
+            <div class="flabel">ชื่อภาษาไทย · THAI NAME</div>
+            <div class="fvalue small" id="dispNameTh" style="color:var(--accent3)">—</div>
+          </div>
+          <div class="field-block">
+            <div class="flabel">ผู้จัดจำหน่าย · SUPPLIER</div>
+            <div class="fvalue small" id="dispSupplier" style="color:var(--accent2)">—</div>
+          </div>
+        </div>
+        <div class="qr-area">
+          <div class="qr-box">
+            <div id="qrCanvas"></div>
+          </div>
+          <div class="scan-hint">SCAN TO OPEN</div>
+        </div>
+      </div>
+
+      <hr class="label-divider">
+
+      <div style="padding:.9rem 1.4rem; display:flex; gap:1rem;">
+        <div style="flex:1">
+          <div class="flabel" style="font-size:.55rem;font-weight:700;color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.25rem;font-family:var(--mono)">วันที่ PO · PO DATE</div>
+          <div class="fvalue small" id="dispPoDate" style="color:#f1f5f9;font-size:.85rem">—</div>
+        </div>
+        <div style="flex:1">
+          <div class="flabel" style="font-size:.55rem;font-weight:700;color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.25rem;font-family:var(--mono)">จำนวน · QUANTITY</div>
+          <div class="fvalue" id="dispQty" style="font-size:1.1rem;color:var(--accent)">—</div>
+        </div>
+        <div style="flex:1">
+          <div class="flabel" style="font-size:.55rem;font-weight:700;color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.25rem;font-family:var(--mono)">เลขที่ LOT · LOT No.</div>
+          <div class="fvalue" id="dispLot" style="font-size:.95rem;color:var(--accent3)">—</div>
+        </div>
+      </div>
+
+      <div class="label-status">
+        <div class="status-dot"></div>
+        <div class="status-text" id="statusText">รอการค้นหาสาร...</div>
+      </div>
+
+      <div class="label-footer">
+        <div class="footer-text" id="dispFooter">— · —</div>
+        <div class="doc-badge" id="dispBadge">RM</div>
+      </div>
+    </div>
+
+    <!-- Info detail card -->
+    <div class="info-card" id="infoCard" style="display:none">
+      <div class="info-card-row">
+        <div class="info-row-label">CODE</div>
+        <div class="info-row-val" id="infoCode">—</div>
+      </div>
+      <div class="info-card-row">
+        <div class="info-row-label">NAME</div>
+        <div class="info-row-val" id="infoName">—</div>
+      </div>
+      <div class="info-card-row">
+        <div class="info-row-label">ชื่อไทย</div>
+        <div class="info-row-val" id="infoNameTh">—</div>
+      </div>
+      <div class="info-card-row">
+        <div class="info-row-label">DOCUMENT</div>
+        <div class="info-row-val"><a id="infoLink" href="#" target="_blank">เปิดเอกสาร →</a></div>
+      </div>
+      <div class="info-card-row">
+        <div class="info-row-label">SUPPLIER</div>
+        <div class="info-row-val" id="infoSupplier">—</div>
+      </div>
+      <div class="info-card-row">
+        <div class="info-row-label">PO DATE</div>
+        <div class="info-row-val" id="infoPoDate">—</div>
+      </div>
+      <div class="info-card-row">
+        <div class="info-row-label">QUANTITY</div>
+        <div class="info-row-val" id="infoQty">—</div>
+      </div>
+      <div class="info-card-row">
+        <div class="info-row-label">LOT No.</div>
+        <div class="info-row-val" id="infoLot">—</div>
+      </div>
+      <div style="padding:.6rem 0 .2rem">
+        <a id="btnStock" href="#" target="_blank" rel="noopener noreferrer" class="btn-stock disabled">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13l-1.4 7H19M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm10 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
+          เปิด Google Sheet สต็อกสาร
+        </a>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ===== ฐานข้อมูลผู้จัดจำหน่าย =====
+var SUPPLIER_MAP = {
+  "01":"Catalite","02":"Charming Nature / De Roma","03":"Chemecosmetics","04":"Chemipan",
+  "05":"DD-Product","06":"Eurosia Trading","07":"Fragrantica","08":"Hong Huat",
+  "09":"JT Chemical","10":"KC","11":"KSCT","13":"Mama Chem","15":"Myskin","16":"Nadav",
+  "17":"น้ำหอมน้องมิวส์","18":"Namsiang","19":"Phitsanuchemicals","20":"PP Impression",
+  "21":"Rosrin","22":"SEPT Chemical","23":"Siam Health","24":"TCF","25":"TCS Mart",
+  "26":"ไทยคณา","27":"Thailand DIY","28":"Vdellssiam","29":"Zhen Xin",
+  "30":"หจก. เวชวิทย์","31":"Forecus","32":"TRS","33":"King's Parfumes","34":"Colossal",
+  "37":"Green Leaf Chemical","41":"JR Serv","43":"The Myth","44":"บ่อเกลือ","45":"Chemsoruce",
+  "46":"Kudos","47":"Dermachem","48":"Bigard co.,ltd","49":"Flavour Focus","50":"Saint",
+  "51":"DermaLab","55":"วิสาหกิจชุมชนกลุ่มผู้ปลูกพืชสมุนไพร","56":"—",
+  "57":"อินเตอร์เมด เคมิคอล","58":"Behnmeyer",
+  "60":"Guangzhou Baolong","61":"Evolve Ingredients","62":"Gloomming global",
+  "35":"ชีววิถี","36":"UP (ธัญญา/บ้านอิงหลวง)","39":"Pcrc","42":"UCOS",
+  "53":"Pcrc","54":"กสิกร","12":"Light Me Now","33":"King's Parfumes",
+  "43":"The Myth","46":"Kudos","48":"Bigard co.,ltd","49":"Flavour Focus",
+  "50":"Saint","55":"วิสาหกิจชุมชนกลุ่มผู้ปลูกพืชสมุนไพร",
+  "14":"Mildsoapandcosmetic","40":"ร้านขายอุปกรณ์เบเกอรี่น่าน","52":"Dinop","59":"Maxway"
+};
+
+function getSupplier(code){
+  // Extract suffix after last dash
+  var m = code.match(/-(\d+)(?:\/\d+)?$/);
+  if(m) return SUPPLIER_MAP[m[1]] || '—';
+  return '—';
+}
+
+// ===== ฐานข้อมูลสาร =====
+var CHEMICALS = [
+  // RL series
+  {code:"RL-A/T001-03", name:"Acrylates/Beheneth-25 Methacrylate Copolymer (Tinovis GTC UP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=401838819#gid=401838819"},
+  {code:"RL-A/T001-01", name:"Acrylates/Beheneth-25 Methacrylate Copolymer (Tinovis GTC UP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1395255202#gid=1395255202"},
+  {code:"RL-A/A002-06", name:"Acrylates Copolymer (Aquapol SF-1)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1598795113#gid=1598795113"},
+  {code:"RL-A003-15",   name:"Almond Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=506578898#gid=506578898"},
+  {code:"RL-A003-03",   name:"Almond Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=978093469#gid=978093469"},
+  {code:"RL-A/C004-19", name:"Aluminium Chlorohydrate 50% (Chlorhydrol 50)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1908839911#gid=1908839911"},
+  {code:"RL-A/C004-01", name:"Aluminium Chlorohydrate 50% (Chlorhydrol 50)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=182556268#gid=182556268"},
+  {code:"RL-A/C004-09", name:"Aluminium Chlorohydrate 50% (Chlorhydrol 50)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1513177087#gid=1513177087"},
+  {code:"RL-A/A004-58", name:"Aluminium Chlorohydrate 50% (ACHIEVE L1050)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1648350915#gid=1648350915"},
+  {code:"RL-A005-09",   name:"Amodimethicone", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2094767113#gid=2094767113"},
+  {code:"RL-A005-15",   name:"Amodimethicone", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1464677747#gid=1464677747"},
+  {code:"RL-A/K005-11", name:"Amodimethicone (KF-8005)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=697429733#gid=697429733"},
+  {code:"RL-A/E006-09", name:"Amodimethicone, Trideceth-12, Cetrimonium Chloride (Emul 6769)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1109796023#gid=1109796023"},
+  {code:"RL-A/T010-01", name:"Ammonium Laureth Sulfate (Texapon ALES70)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=293332628#gid=293332628"},
+  {code:"RL-A/T010-09", name:"Ammonium Laureth Sulfate (Texapon ALES70)", link:"http://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1840653121#gid=1840653121"},
+  {code:"RL-A007-03",   name:"Argan Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1170725080#gid=1170725080"},
+  {code:"RL-A008-05",   name:"Avocado Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=607223266#gid=607223266"},
+  {code:"RL-A/A009-15", name:"Acetyl Hexapeptide-8 (Argireline)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=618796074#gid=618796074"},
+  {code:"RL-A010-15",   name:"Avena sativa Extract (Oat Oil)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1202200668#gid=1202200668"},
+  {code:"RL-A/S011-03", name:"Acrylates/Steareth-20 Methacrylate Crosspolymer (Sappchem EA90)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1420077650#gid=1420077650"},
+  {code:"RL-A/C012-21", name:"Ascorbyl Tetraisopalmitate (cBioMey VC-IP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1833759828#gid=1833759828"},
+  {code:"RL-B/S001-10", name:"Benzalkonium Chloride 80% (Sanisol BKC 80%)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1107869724#gid=1107869724"},
+  {code:"RL-B002-03",   name:"Butylene Glycol", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=101377263#gid=101377263"},
+  {code:"RL-B/C005-03", name:"Citropol DE4", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1403326417#gid=1403326417"},
+  {code:"RL-B003-15",   name:"Biotinyl-GHK", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=975768340#gid=975768340"},
+  {code:"RL-B/H004-03", name:"Beta-Glucan (Hydrasensyl Glucan Green)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=288899570#gid=288899570"},
+  {code:"RL-C/L001-09", name:"C12-15 Alkyl Benzoate (AB) J.T. (Lincol Bas) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=896911656#gid=896911656"},
+  {code:"RL-C/S002-15", name:"Caprylhydroxamic Acid, 1,2-Hexanediol, Propanediol (Spectrastat PHL)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=273341493#gid=273341493"},
+  {code:"RL-C003-19",   name:"Caprylic/Capric Triglyceride (MCT Oil)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1869945173#gid=1869945173"},
+  {code:"RL-C003-57",   name:"Caprylic/Capric Triglyceride", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=553770065#gid=553770065"},
+  {code:"RL-C/D004-01", name:"Cetrimonium Chloride (Dehyquart A-CA) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1476056693#gid=1476056693"},
+  {code:"RL-C005-09",   name:"Cocamide DEA (KDT) (CDE90%) (รวม) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2146386390#gid=2146386390"},
+  {code:"RL-C/C006-09", name:"Cocamidopropyl betaine (CAPB-KG30) (รวม) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1776796552#gid=1776796552"},
+  {code:"RL-C/G006-09", name:"Cocamidopropyl betaine (Galaxy CAPB SB) (รวม) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=613747922#gid=613747922"},
+  {code:"RL-C/E007-01", name:"Coceth-7, PPG-1-PEG-9 Lauryl Glycol Ether, PEG-40 Hydrogenated Castor Oil (Eumulgin HPS)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1899187169#gid=1899187169"},
+  {code:"RL-C/L008-03", name:"Coco-Glucoside, Glyceryl Oleate (Lamesoft PO65)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1420232171#gid=1420232171"},
+  {code:"RL-C/N012-01", name:"Nipacide CI 15 HS", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1581135152#gid=1581135152"},
+  {code:"RL-C009-26",   name:"Coconut Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=226951686#gid=226951686"},
+  {code:"RL-C/S010-11", name:"Cyclopentasiloxane (SCT-995) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2103985350#gid=2103985350"},
+  {code:"RL-C010-15",   name:"Cyclopentasiloxane", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=201980835#gid=201980835"},
+  {code:"RL-C011-01",   name:"Cetyl PEG/PPG-10/1 Dimethicone (MIRASIL BALANCE)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=201980835#gid=201980835"},
+  {code:"RL-C/P012-03", name:"C13-15 Alkane, Dimethicone/Vinyl Dimethicone Crosspolymer, Silica (Puresil ORG-02)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1744902343#gid=1744902343"},
+  {code:"RL-C/P013-15", name:"Coco Glucoside", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=891269241#gid=891269241"},
+  {code:"RL-C/S014-21", name:"Cyclopentasiloxane (and) Dimethicone/Vinyl Dimethicone Crosspolymer (Silicone Elastomer 9040)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=218102155#gid=218102155"},
+  {code:"RL-C/R015-03", name:"Cyclopentasiloxane & PEG-10 Dimethicone & Disteardimonium Hectorite & Silica Dimethyl Silylate (Resense WO)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=326630656#gid=326630656"},
+  {code:"RL-C/S016-21", name:"Cyclomethicone (and) PEG-18/PPG-18 Dimethicone (Silicone 5225C)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1439545643#gid=1439545643"},
+  {code:"RL-C017-21",   name:"Chronoshen NEGT", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=690059439#gid=690059439"},
+  {code:"RL-D/P001-03", name:"Decyl Glucoside (Plantacare 2000 UP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=990467649#gid=990467649"},
+  {code:"RL-D002-01",   name:"Denatured Ethanol (DEB 95) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=137844827#gid=137844827"},
+  {code:"RL-D002-21",   name:"Denatured Ethanol (DEB 95) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=894468652#gid=894468652"},
+  {code:"RL-D/C003-03", name:"Dibutyl Adipate (Cetiol B)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1055561540#gid=1055561540"},
+  {code:"RL-D/C004-03", name:"Dicaprylyl Carbonate (Cetiol CC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2017927138#gid=2017927138"},
+  {code:"RL-D/M005-01", name:"Dimethicone 350cst (Mirasil DM350)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1755820755#gid=1755820755"},
+  {code:"RL-D/S006-11", name:"Dimethiconol (SCT-9014) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1580009927#gid=1580009927"},
+  {code:"RL-D006-15",   name:"Dimethiconol", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=133534437#gid=133534437"},
+  {code:"RL-D007-04",   name:"Dipropylene Glycol", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1058732766#gid=1058732766"},
+  {code:"RL-D/C007/34", name:"Dipropylene Glycol", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=445904138#gid=445904138"},
+  {code:"RL-D/N010-01", name:"DMDM Hydantoin (Nipaguard DMDMH)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1263580954#gid=1263580954"},
+  {code:"RL-D/M011-01", name:"Dimethicone 5cst (Mirasil DM5)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=544228936#gid=544228936"},
+  {code:"RL-D/M011-15", name:"Dimethicone (Very Light/5, Low-Odor)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1646093422#gid=1646093422"},
+  {code:"RL-D/M012-15", name:"Dimethicone (Light/100, Low-Odor)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1068214634#gid=1068214634"},
+  {code:"RL-D/C013-03", name:"Dicaprylyl Carbonate, Stearalkonium Hectorite, Propylene Carbonate (Cosmedia Gel CC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=998058895#gid=998058895"},
+  {code:"RL-D/J014-01", name:"Diazolidinyl Urea, IPBC, Propylene Glycol (Jiemorel Plus)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=151264788#gid=151264788"},
+  {code:"RL-D/G015-19", name:"Disodium Laureth Sulfosuccinate (Galaxy ESS)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1929364502#gid=1929364502"},
+  {code:"RL-E/T001-15", name:"Ethoxydiglycol (Transcutol)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1245395734#gid=1245395734"},
+  {code:"RL-E002-23",   name:"Ethyl Alcohol 95%", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1819071441#gid=1819071441"},
+  {code:"RL-E003-28",   name:"Ethyl Alcohol 96% *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1274104589#gid=1274104589"},
+  {code:"RL-E/U004-01", name:"Ethylhexyl Methoxycinnamate (OMC) (Uvinul MC 80)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=132374289#gid=132374289"},
+  {code:"RL-F001-15",   name:"Flora Fix", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=534504287#gid=534504287"},
+  {code:"RL-G001-02",   name:"Galaxolide 80% (รวม)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=468269484#gid=468269484"},
+  {code:"RL-G002-09",   name:"Glycerin *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2067949149#gid=2067949149"},
+  {code:"RL-G003-15",   name:"Grape Seed Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=793408620#gid=793408620"},
+  {code:"RL-G/E004-03", name:"Glycerin, Glyceryl Acrylate/Acrylic acid Copolymer, Propylene glycol, PVM/MA Copolymer (Emogel Oil)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=129005946#gid=129005946"},
+  {code:"RL-H/P001-41", name:"Hydrogenated Castor Oil Dimer Dilinoleate, PEG-40 Hydrogenated Castor Oil (PRO*CRE-SF40S)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=112352987#gid=112352987"},
+  {code:"RL-I001-03",   name:"Isopropyl palmitate (IPP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2122652420#gid=2122652420"},
+  {code:"RL-I001-57",   name:"Isopropyl palmitate (IPP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=15489623#gid=15489623"},
+  {code:"RL-I/L002-15", name:"Isononyl Isononanoate (LipidSoft Lite)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1065721708#gid=1065721708"},
+  {code:"RL-I003-15",   name:"Isododecane (Germany)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1255691641#gid=1255691641"},
+  {code:"RL-K/N001-01", name:"Keratin (Nutrlan Keratin W PP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1636204973#gid=1636204973"},
+  {code:"RL-L001-01",   name:"Lactic acid 88%", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2089577358#gid=2089577358"},
+  {code:"RL-L/P002-01", name:"Lauryl glucoside (Plantacare 1200 UP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=187732250#gid=187732250"},
+  {code:"RL-M/T001-03", name:"Methylene Bis-BenzotriazolylTetramethylbutylphenol (Tinosorb M)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=565625361#gid=565625361"},
+  {code:"RL-M/T001-01", name:"Methylene Bis-BenzotriazolylTetramethylbutylphenol (Tinosorb M)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1736942504#gid=1736942504"},
+  {code:"RL-M002-19",   name:"Methyl Salicylate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=799136937#gid=799136937"},
+  {code:"RL-M003-10",   name:"Mineral oil / Paraffinum Liquidum (White Oil)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1187027914#gid=1187027914"},
+  {code:"RL-M004-15",   name:"Menthol Water Soluble", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2095531109#gid=2095531109"},
+  {code:"RL-O001-15",   name:"Octyl Salicylate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1523000868#gid=1523000868"},
+  {code:"RL-O001-01",   name:"Octyl Salicylate (Ethylhexyl Salicylate)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1837103385#gid=1837103385"},
+  {code:"RL-O/O002-03", name:"OGP Complex (Ophiopogon Japonicus, Panax Ginseng, Zingiber, Chrysanthellum, Thuja, Vitex, Eclipta, Morus, Cnidium, Cyperus)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1949318558#gid=1949318558"},
+  {code:"RL-O003-04",   name:"Olive Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1193265414#gid=1193265414"},
+  {code:"RL-O004-51",   name:"Odor bye (GHD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1323113808#gid=1323113808"},
+  {code:"RL-P/P001-15", name:"Palmitoyl Oligopeptide, Palmitoyl Tetrapeptide-7 (Pal-GHK, Pal-GQPR)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1430276222#gid=1430276222"},
+  {code:"RL-P002-09",   name:"Panthenol (Vitamin B5), Liquid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1172499416#gid=1172499416"},
+  {code:"RL-P002-04",   name:"Panthenol (Vitamin B5), Liquid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1402061368#gid=1402061368"},
+  {code:"RL-P/M003-01", name:"PEG-12 Dimethicone (Mirasil PEG 12 DM)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2131101664#gid=2131101664"},
+  {code:"RL-P/M003-03", name:"PEG-12 Dimethicone (Mirasil PEG 12 DM)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=609491948#gid=609491948"},
+  {code:"RL-P/D004-01", name:"PEG-15 Cocopolyamine (Dehyquart H81)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=601654047#gid=601654047"},
+  {code:"RL-P/E005-21", name:"PEG-40 Hydrogenated Castor Oil (Eumulgin HRE40)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1677674765#gid=1677674765"},
+  {code:"RL-P/E005-01", name:"PEG-40 Hydrogenated Castor Oil (Eumulgin HRE40)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=404353653#gid=404353653"},
+  {code:"RL-P/E005-15", name:"PEG-40 Hydrogenated Castor Oil (Eumulgin HRE40)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1816298355#gid=1816298355"},
+  {code:"RL-P/C006-03", name:"PEG-6 Caprylic/Capric Glycerides (Cetiol 767)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=440360661#gid=440360661"},
+  {code:"RL-P007-19",   name:"Petroleum (Vaseline Petroleum Jelly)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=526067601#gid=526067601"},
+  {code:"RL-P008-04",   name:"Phenoxyethanol", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=411877910#gid=411877910"},
+  {code:"RL-P/M009-15", name:"Phenoxyethanol, Chlorphenesin, Glycerin (Microcare PHC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=767011574#gid=767011574"},
+  {code:"RL-P/P010-16", name:"Phenoxyethanol, Ethylhexylglycerin (Preservmix PEG)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=71177954#gid=71177954"},
+  {code:"RL-P/I010-34", name:"Phenoxyethanol, Ethylhexylglycerin (Innosei PEG)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1483262200#gid=1483262200"},
+  {code:"RL-P/P011-01", name:"Poloxamer 184 (Pluracare L64 G)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2138351737#gid=2138351737"},
+  {code:"RL-P/R012-21", name:"Polyquaternium-7 (Resoft 7) (รวม) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=447389473#gid=447389473"},
+  {code:"RL-P/T013-19", name:"Polysorbate 20 (Tween 20)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=525199621#gid=525199621"},
+  {code:"RL-P/T013-21", name:"Polysorbate 20 (Tween 20)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=493949788#gid=493949788"},
+  {code:"RL-P/T013-01", name:"Polysorbate 20 (Tween 20)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1177796185#gid=1177796185"},
+  {code:"RL-P/C014-19", name:"Potassium Soap Base (Cos NNL)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1425964057#gid=1425964057"},
+  {code:"RL-P/C032-03", name:"Citrocomplex hair", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=671696466#gid=671696466"},
+  {code:"RL-P015-15",   name:"PPG-15 Stearyl Ether", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2131150458#gid=2131150458"},
+  {code:"RL-P016-15",   name:"Propanediol (1,3-Propanediol)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=935405837#gid=935405837"},
+  {code:"RL-P017-21",   name:"Propylene Glycol", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=385992526#gid=385992526"},
+  {code:"RL-P017-09",   name:"Propylene Glycol *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1722024153#gid=1722024153"},
+  {code:"RL-P/P019-15", name:"Polyethylene glycol 400 (PEG-8)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=448662447#gid=448662447"},
+  {code:"RL-P/P019-01", name:"PEG-8 (Pluracare E 400)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=55054774#gid=55054774"},
+  {code:"RL-P/P020-15", name:"Pal-GHK, Pal-GQPR", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1563630802#gid=1563630802"},
+  {code:"RL-P/M021-15", name:"Propanediol, Ethylhexylglycerin (Mild Preserved Eco)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1809878426#gid=1809878426"},
+  {code:"RL-P/R022-01", name:"Polyacrylamide, C13-14 Isoparaffin, Laureth-7 (Repoly 315)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1653137365#gid=1653137365"},
+  {code:"RL-P023-45",   name:"10 Probiotic", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1548241789#gid=1548241789"},
+  {code:"RL-P/E024-03", name:"PPG-1-PEG-9 Lauryl Glycol Ether (Eumulgin L)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=716816768#gid=716816768"},
+  {code:"RL-P/A025-03", name:"Asebiol LS 9853", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2013235454#gid=2013235454"},
+  {code:"RL-P/O026-03", name:"Phenoxyethanol, Chlorphenesin, Aqua, Glycerin (Optiphen TPA1 Preservative)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1911765973#gid=1911765973"},
+  {code:"RL-P/C027-03", name:"Propylheptyl Caprylate (Cetiol Sensoft)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1253196946#gid=1253196946"},
+  {code:"RL-P/D028-03", name:"PEG-30 Dipolyhydroxystearate (Dehymuls LE)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=16620677#gid=16620677"},
+  {code:"RL-P029-01",   name:"Peptovitae Clear", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=542321882#gid=542321882"},
+  {code:"RL-P/S030-21", name:"Prunus armeniaca kernel oil, Fragaria ananassa seed oil, Sambucus nigra seed oil, Rubus Idaeus seed oil (Super Fruit Oil)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=324573656#gid=324573656"},
+  {code:"RL-P/O031-05", name:"PEG-90 Glyceryl Isostearate, Laureth-2 (Oxetal VD 92)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=324573656#gid=324573656"},
+  {code:"RL-R001-04",   name:"Rose Hip Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=274512886#gid=274512886"},
+  {code:"RL-R002-15",   name:"Rose Water", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1372118140#gid=1372118140"},
+  {code:"RL-S/G001-15", name:"Sodium Benzoate, Potassium Sorbate (Global Guard)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1359592447#gid=1359592447"},
+  {code:"RL-S/D002-03", name:"Sodium Cocoamphoacetate (Dehyton MC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1466649542#gid=1466649542"},
+  {code:"RL-S/E003-01", name:"Sodium Laureth Sulfate, Glycol Distearate, Cocamide MEA, Laureth-10 (Euperlan PK 771-IS)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1357908802#gid=1357908802"},
+  {code:"RL-S/T004-09", name:"Sodium Laureth Sulfate (Texapon N70) *หักตามสูตร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=128287492#gid=128287492"},
+  {code:"RL-S/T005-04", name:"Sodium Laureth Sulfate (Texapon N8000)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=452730608#gid=452730608"},
+  {code:"RL-S/T005-01", name:"Sodium Laureth Sulfate (Texapon N8000)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=152533970#gid=152533970"},
+  {code:"RL-S/D006-01", name:"Sodium Lauroamphoacetate (Dehyton ML)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=804870110#gid=804870110"},
+  {code:"RL-S/C007-15", name:"Sodium Lauroyl Sarcosinate (Cond-Foam)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=329848813#gid=329848813"},
+  {code:"RL-S/A008-19", name:"Sodium PCA 50% (AJIDEW NL-50)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=154855901#gid=154855901"},
+  {code:"RL-S/V009-15", name:"Sodium Polyacryloyldimethyl Taurate, Hydrogenated Polydecene, Trideceth-10 (Viscolam AT 100P)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1049547376#gid=1049547376"},
+  {code:"RL-S/V009-16", name:"Sodium Polyacryloyldimethyl Taurate, Hydrogenated Polydecene, Trideceth-10 (Viscolam AT 100P)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2067442513#gid=2067442513"},
+  {code:"RL-S/V009-09", name:"Sodium Polyacryloyldimethyl Taurate, Hydrogenated Polydecene, Trideceth-10 (Viscolam AT 100P)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1632339060#gid=1632339060"},
+  {code:"RL-S/V009-03", name:"Sodium Polyacryloyldimethyl Taurate, Hydrogenated Polydecene, Trideceth-10 (Viscolam AT 100P)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1086245070#gid=1086245070"},
+  {code:"RL-S/V009-60", name:"Sodium Polyacryloyldimethyl Taurate, Hydrogenated Polydecene, Trideceth-10 (Viscolam AT 100P)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=887735834#gid=887735834"},
+  {code:"RL-S/V009-61", name:"Sodium Polyacryloyldimethyl Taurate, Hydrogenated Polydecene, Trideceth-10 (Viscolam AT 100P)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1156380145#gid=1156380145"},
+  {code:"RL-S/S011-15", name:"Sorbitan Oleate (Span 80)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=663098944#gid=663098944"},
+  {code:"RL-S012-03",   name:"Sorbitol 70%", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=876697128#gid=876697128"},
+  {code:"RL-S013-15",   name:"Squalane", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=74158809#gid=74158809"},
+  {code:"RL-S/C014-03", name:"Streptococcus Thermophilus Lysate (Cytolysate BR7)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=860419889#gid=860419889"},
+  {code:"RL-S015-10",   name:"Styrene Acrylates Copolymer", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1494723448#gid=1494723448"},
+  {code:"RL-S016-01",   name:"Sodium Polyacrylate, C13-14 Isoparaffin, Laureth-7 (Repoly 415)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=300111558#gid=300111558"},
+  {code:"RL-S017-15",   name:"8D Hyaluronic Acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=269867301#gid=269867301"},
+  {code:"RL-S/S018-47", name:"Simulgel EG", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1078726369#gid=1078726369"},
+  {code:"RL-S019-45",   name:"Starfish Collagen", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1953170613#gid=1953170613"},
+  {code:"RL-S/E020-03", name:"Sodium Laureth Sulfate (and) Glycol Distearate (and) Cocamide MEA (and) Laureth-10 (Euperlan PK 771-IS)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2007690336#gid=2007690336"},
+  {code:"RL-S/H021-03", name:"Sodium Hyaluronate Crosspolymer, Pentylene Glycol, Aqua (Hyacross TL100)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1521221045#gid=1521221045"},
+  {code:"RL-T001-21",   name:"Tocopheryl Acetate (Vitamin E)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1071996978#gid=1071996978"},
+  {code:"RL-T002-01",   name:"Triethanolamine (TEA)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1540941113#gid=1540941113"},
+  {code:"RL-T003-13",   name:"Triethyl Citrate (TEC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=776861513#gid=776861513"},
+  {code:"RL-T/T004-03", name:"Tris-Biphenyl Triazine (Tinosorb A2B)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=641483137#gid=641483137"},
+  {code:"RL-T/T005-01", name:"Tris (Tetramethylhydroxypiperidinol) Citrate (Tinogard Q)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1096279322#gid=1096279322"},
+  {code:"RL-V/C001-15", name:"Vanillyl Butyl Ether (Chilli Hot)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=827170430#gid=827170430"},
+  // RS series
+  {code:"RS-A/H001-21", name:"Acetyl Glucosamine (Hyafactor-NAG)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=329016578#gid=329016578"},
+  {code:"RS-A/G001-15", name:"Acetyl Glucosamine (GlucoBright)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=414876401#gid=414876401"},
+  {code:"RS-A/H002-03", name:"Acrylates/C10-30 Alkyl acrylate crosspolymer (Carbopol Ultrez 21) (HK-SW21)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=860334843#gid=860334843"},
+  {code:"RS-A003-01",   name:"Allantoin", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=730209825#gid=730209825"},
+  {code:"RS-A003-21",   name:"Allantoin", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=284266916#gid=284266916"},
+  {code:"RS-A004-04",   name:"Alpha Arbutin", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1669510847#gid=1669510847"},
+  {code:"RS-A/H005-03", name:"Ammonium Acryloyldimethyltaurate/VP Copolymer (HK-AVC03) (Aristoflex AVC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1049339681#gid=1049339681"},
+  {code:"RS-A/A006-15", name:"Ascorbyl Glucoside (AA-2G Stabilized Vitamin C)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1730277303#gid=1730277303"},
+  {code:"RS-B/L001-03", name:"Behenyl Alcohol (Lanette 22)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=205171733#gid=205171733"},
+  {code:"RS-B/L001-15", name:"Behenyl Alcohol (Lanette 22)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1601211191#gid=1601211191"},
+  {code:"RS-B002-03",   name:"Betaine (Natural)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1509508229#gid=1509508229"},
+  {code:"RS-B/T003-03", name:"Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine (Tinosorb S)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=745731790#gid=745731790"},
+  {code:"RS-B004-01",   name:"Butylated Hydroxytoluene (BHT)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=583217695#gid=583217695"},
+  {code:"RS-B005-37",   name:"Behentrimonium Chloride (Genamin KDMP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=602048954#gid=602048954"},
+  {code:"RS-B/M006-01", name:"Benzophenone-3 (Mfsorb 202)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=207884398#gid=207884398"},
+  {code:"RS-C/M001-15", name:"C10-18 Triglycerides (Melting Butter)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1981808513#gid=1981808513"},
+  {code:"RS-C/A002-31", name:"Carbopol 940 (Acrypol 940)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1937387884#gid=1937387884"},
+  {code:"RS-C/E003-01", name:"Ceteareth-20 (Eumulgin B2)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=699292309#gid=699292309"},
+  {code:"RS-C/T004-21", name:"Cetearyl Alcohol (Thaiol 1618) (เขียว)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=91082611#gid=91082611"},
+  {code:"RS-C/T005-21", name:"Cetyl Alcohol (Thaiol 1698) (แดง)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=928118050#gid=928118050"},
+  {code:"RS-C/T005-23", name:"Cetyl Alcohol (Thaiol 1698) (แดง)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1671852436#gid=1671852436"},
+  {code:"RS-C006-01",   name:"Citric Acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2057449375#gid=2057449375"},
+  {code:"RS-C006-03",   name:"Citric Acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1607203754#gid=1607203754"},
+  {code:"RS-C007-15",   name:"Cocoa Butter", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=957923670#gid=957923670"},
+  {code:"RS-C007-03",   name:"Cocoa Butter Deodorized", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=641690052#gid=641690052"},
+  {code:"RS-C008-10",   name:"Crystal Sparkle Silver Pearl", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=369001512#gid=369001512"},
+  {code:"RS-C009-15",   name:"Ceramide 3 (Ceramide NP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1930451092#gid=1930451092"},
+  {code:"RS-C010-03",   name:"Cocamide MEA", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=793225524#gid=793225524"},
+  {code:"RS-C/E011-03", name:"Cetearyl Glucoside, Cetearyl Alcohol (Emulgade PL 68/50)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1330959270#gid=1330959270"},
+  {code:"RS-D/U001-15", name:"Diethylamino Hydroxybenzoyl Hexyl Benzoate (Uvinul A Plus) (DHHB)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1975107331#gid=1975107331"},
+  {code:"RS-D002-15",   name:"Dipotassium Glycyrrhizate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1837235343#gid=1837235343"},
+  {code:"RS-D003-09",   name:"Disodium EDTA (2Na)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=542954378#gid=542954378"},
+  {code:"RS-D003-04",   name:"Disodium EDTA (2Na)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=34754749#gid=34754749"},
+  {code:"RS-D004-01",   name:"Dehyquart S18", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1959730453#gid=1959730453"},
+  {code:"RS-D005-03",   name:"Diaminopyrimidine Oxide (Kopexil)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=927858514#gid=927858514"},
+  {code:"RS-E001-15",   name:"Ethyl Ascorbic Acid (Vitamin C)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1727927080#gid=1727927080"},
+  {code:"RS-E/U002-15", name:"Ethylhexyl Triazone (Uvinul T150) (Octyltriazone, EHT)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=417524036#gid=417524036"},
+  {code:"RS-E/C003-15", name:"Euglena Gracilis Polysaccharide, Hydrolyzed Collagen (Collagen HP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1849100095#gid=1849100095"},
+  {code:"RS-E004-15",   name:"Ectoin", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1735461605#gid=1735461605"},
+  {code:"RS-G/C001-01", name:"Glyceryl Monostearate (GMS) (Cutina GMS V)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=94485037#gid=94485037"},
+  {code:"RS-G001-10",   name:"Glyceryl Monostearate (GMS)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=979589652#gid=979589652"},
+  {code:"RS-G/T002-19", name:"Glyceryl Stearate PEG-100 Stearate (Tewax tc 65)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=44369504#gid=44369504"},
+  {code:"RS-G/L002-15", name:"Glyceryl Stearate PEG-100 stearate (Lexemul 561)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=530826195#gid=530826195"},
+  {code:"RS-G/C003-01", name:"Glyceryl Stearate SE (GMS SE) (Cutina GMS SE)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=358439495#gid=358439495"},
+  {code:"RS-G/R003-01", name:"Glyceryl Monostearate SE (GMS SE) (Radiasorf 7141)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=179933718#gid=179933718"},
+  {code:"RS-G/R003-15", name:"Glyceryl Stearate SE (GMS SE)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1070488593#gid=1070488593"},
+  {code:"RS-G/C004-01", name:"Glycol Distearate (Cutina AGS)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1649157095#gid=1649157095"},
+  {code:"RS-G/C004-03", name:"Glycol Distearate (Cutina AGS)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=729067889#gid=729067889"},
+  {code:"RS-G/E005-16", name:"Guar Hydroxypropyltrimonium Chloride (GuarCat) (Esaflor EC4)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1618510474#gid=1618510474"},
+  {code:"RS-G006-15",   name:"Gluconolactone", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1878164499#gid=1878164499"},
+  {code:"RS-G007-31",   name:"L-Glutathione", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2122775955#gid=2122775955"},
+  {code:"RS-H001-19",   name:"Hydroxyethylcellulose (HEC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1080098642#gid=1080098642"},
+  {code:"RS-J001-15",   name:"Jojoba Wax PEG-120 Esters (Jojoba Ester)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1207342645#gid=1207342645"},
+  {code:"RS-K001-03",   name:"Kojic acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=284859752#gid=284859752"},
+  {code:"RS-L001-10",   name:"Lauric Acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=505849659#gid=505849659"},
+  {code:"RS-M001-19",   name:"Menthol", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=401982098#gid=401982098"},
+  {code:"RS-M/W002-15", name:"Methyl Diisopropyl Propionamide (WS-23 Cooling Agent)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=566480884#gid=566480884"},
+  {code:"RS-M003-10",   name:"Myristic Acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=673496016#gid=673496016"},
+  {code:"RS-M/C004-01", name:"Myristyl Myristate (Cetiol MM)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1076088445#gid=1076088445"},
+  {code:"RS-N001-09",   name:"Niacinamide (Vitamin B3)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=434626135#gid=434626135"},
+  {code:"RS-N002-03",   name:"Niacinamide (Vitamin B3) ใช้กับหน้า", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=831296174#gid=831296174"},
+  {code:"RS-N003-62",   name:"Niacinamide", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1892688023#gid=1892688023"},
+  {code:"RS-P001-04",   name:"Panthenol (Vitamin B5), Powder", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1553822548#gid=1553822548"},
+  {code:"RS-P001-09",   name:"Panthenol (Vitamin B5), Powder", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1302079174#gid=1302079174"},
+  {code:"RS-P002-15",   name:"PEG-150 Distearate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1867911249#gid=1867911249"},
+  {code:"RS-P003-15",   name:"PEG-40 Stearate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1117740169#gid=1117740169"},
+  {code:"RS-P/A004-03", name:"Pisum Sativum (Pea) Extract (Actiwhite PW LS 9860)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=371526478#gid=371526478"},
+  {code:"RS-P005-15",   name:"Polyglyceryl-10 Pentastearate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1136809779#gid=1136809779"},
+  {code:"RS-P/C006-03", name:"Polyquaternium-37 (Cosmedia Ultragel 300)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1570857215#gid=1570857215"},
+  {code:"RS-P007-19",   name:"Potassium Hydroxide (KOH)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2093308074#gid=2093308074"},
+  {code:"RS-P/K008-03", name:"Pyrrolidinyl Diaminopyrimidine Oxide (Kopyrrol)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=917753129#gid=917753129"},
+  {code:"RS-P/R009-21", name:"Polyquaternium-10 (Resoft 400)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=601976506#gid=601976506"},
+  {code:"RS-P/P010-15", name:"Poloxamer 407 (Pluronic F127)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=195183265#gid=195183265"},
+  {code:"RS-P/P010-03", name:"Poloxamer 407 (Pluracare F 127 NF Prill)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1240614756#gid=1240614756"},
+  {code:"RS-P/E011-03", name:"PMMA, Silicic anhydride (Easypearl S)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1162224538#gid=1162224538"},
+  {code:"RS-P/T012-01", name:"Pentaerythrityl Tetra-di-t-butyl Hydroxyhydrocinnamate (Tinogard TT)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1402631579#gid=1402631579"},
+  {code:"RS-P013-15",   name:"PEG-90M", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1129742243#gid=1129742243"},
+  {code:"RS-S001-16",   name:"Sodium Alginate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=703954493#gid=703954493"},
+  {code:"RS-S002-04",   name:"Sodium Ascorbyl Phosphate (SAP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1136281710#gid=1136281710"},
+  {code:"RS-S002-09",   name:"Sodium Ascorbyl Phosphate (SAP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1090955908#gid=1090955908"},
+  {code:"RS-S003-04",   name:"Sodium Benzoate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=803929761#gid=803929761"},
+  {code:"RS-S004-32",   name:"Sodium Chloride (NaCl)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1539913351#gid=1539913351"},
+  {code:"RS-S004-44",   name:"Sodium Chloride (บ่อเกลือ)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=456067317#gid=456067317"},
+  {code:"RS-S005-15",   name:"Sodium Gluconate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1094064202#gid=1094064202"},
+  {code:"RS-S/H006-01", name:"Sodium Hyaluronate (HA-TP) (Hybloom)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=159086999#gid=159086999"},
+  {code:"RS-S/M007-09", name:"Sodium Lauryl Sulfate (SLS) (MASPHATE SLS 95N)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=73217906#gid=73217906"},
+  {code:"RS-S008-04",   name:"Sodium Metabisulfite", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1740615555#gid=1740615555"},
+  {code:"RS-S008-34",   name:"Sodium Metabisulfite", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=796103238#gid=796103238"},
+  {code:"RS-S008-09",   name:"Sodium Metabisulfite", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=131718263#gid=131718263"},
+  {code:"RS-S/C009-15", name:"Sodium Polyacrylate (Cosmedia SP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1142253137#gid=1142253137"},
+  {code:"RS-S/C009-03", name:"Sodium Polyacrylate (Cosmedia SP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=320558561#gid=320558561"},
+  {code:"RS-S/E010-15", name:"Sodium Stearoyl Glutamate (Eumulgin SG)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=857348149#gid=857348149"},
+  {code:"RS-S011-03",   name:"Stearic Acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=160635434#gid=160635434"},
+  {code:"RS-S011-19",   name:"Stearic Acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=111824344#gid=111824344"},
+  {code:"RS-S012-15",   name:"Sodium Stearoyl Lactylate", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1452359784#gid=1452359784"},
+  {code:"RS-S013-10",   name:"Sucralose", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1074522931#gid=1074522931"},
+  {code:"RS-S/S014-03", name:"Silica (Si-Plus 160)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=690990434#gid=690990434"},
+  {code:"RS-S015-01",   name:"Stearamidopropyl Dimethylamine", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1640029399#gid=1640029399"},
+  {code:"RS-S/H016-03", name:"Sodium Hyaluronate Crosspolymer (Hyacross TG300)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1752265007#gid=1752265007"},
+  {code:"RS-T001-09",   name:"Tetrasodium EDTA (4Na)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1441872939#gid=1441872939"},
+  {code:"RS-T/T001-04", name:"Tetrasodium EDTA (Trilon B Powder) (4Na)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1338245257#gid=1338245257"},
+  {code:"RS-T/C002-16", name:"Titanium Dioxide (CR50CS23)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1901951432#gid=1901951432"},
+  {code:"RS-T/I003-01", name:"Titanium Dioxide, Isopropyl Titanium Triisostearate (ITT Titan 95)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=558749925#gid=558749925"},
+  {code:"RS-T/T004-09", name:"Titanium Dioxide (Ti-K TiO2 CR50 AS) กล่อง", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1282347639#gid=1282347639"},
+  {code:"RS-T005-04",   name:"Tranexamic Acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1143270153#gid=1143270153"},
+  {code:"RS-T005-15",   name:"Tranexamic Acid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1408596773#gid=1408596773"},
+  {code:"RS-T/K006-03", name:"Triclosan (KOPSAN)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=302371129#gid=302371129"},
+  {code:"RS-T/W007-15", name:"Tetrahydrodiferuloylmethane (WhiteCumin)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1690169261#gid=1690169261"},
+  {code:"RS-T/W009-15", name:"Titanium Dioxide 300 nm", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=824552400#gid=824552400"},
+  {code:"RS-T008-04",   name:"Titanium Dioxide (Anatase)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1899987161#gid=1899987161"},
+  {code:"RS-T009-01",   name:"Titanium Dioxide (Ti-50 AS)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1578253151#gid=1578253151"},
+  {code:"RS-U001-15",   name:"Urea", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1128762591#gid=1128762591"},
+  {code:"RS-X001-04",   name:"Xanthan gum", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1373474091#gid=1373474091"},
+  {code:"RS-X002-04",   name:"Xylitol", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1214224968#gid=1214224968"},
+  {code:"RS-X/R003-03", name:"Xanthan gum (Rheocare XGN)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=674743191#gid=674743191"},
+  {code:"RS-Z/E001-15", name:"Zinc Oxide 200 nm (EasyDisperse)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1610297729#gid=1610297729"},
+  {code:"RS-Z002-21",   name:"Zinc PCA", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1819813451#gid=1819813451"},
+  {code:"RS-Z002-15",   name:"Zinc PCA", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1988881672#gid=1988881672"},
+  {code:"RS-Z002-09",   name:"Zinc PCA", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=188695248#gid=188695248"},
+  // PL series (น้ำหอม / Fragrance)
+  {code:"PL-A001-17", name:"Allure Homme Sport", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=436444231#gid=436444231"},
+  {code:"PL-A002-12", name:"Aloe & Cucumber", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2062452329#gid=2062452329"},
+  {code:"PL-A003-17", name:"Angle Nova", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1588588877#gid=1588588877"},
+  {code:"PL-A004-02", name:"Aunchun (TS34693)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=877551283#gid=877551283"},
+  {code:"PL-A005-46", name:"Another 13 Le Labo", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=878236798#gid=878236798"},
+  {code:"PL-A006-20", name:"Aqua a Coconut Fizz (IMPRESS I11797)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1828882288#gid=1828882288"},
+  {code:"PL-B001-02", name:"BBW Pink Chiffon", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1120016294#gid=1120016294"},
+  {code:"PL-B002-02", name:"Berry Elixir", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=394055924#gid=394055924"},
+  {code:"PL-B003-20", name:"Beuaty Peach (IMPRESS J11609)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1942151982#gid=1942151982"},
+  {code:"PL-B004-20", name:"Body Victory (IMPRESS J13156)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=177818125#gid=177818125"},
+  {code:"PL-B005-02", name:"Bombshell Magic", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1538315798#gid=1538315798"},
+  {code:"PL-B006-02", name:"Bombshell Sundrenched", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2056476150#gid=2056476150"},
+  {code:"PL-B007-20", name:"British Pear & Freesia", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=880964753#gid=880964753"},
+  {code:"PL-B008-02", name:"Butterfly Pea", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1680988302#gid=1680988302"},
+  {code:"PL-B009-02", name:"Babi purple", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1416371574#gid=1416371574"},
+  {code:"PL-B010-08", name:"Blush babymild babytouch", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1115767957#gid=1115767957"},
+  {code:"PL-B011-46", name:"Black Romance", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2138333549#gid=2138333549"},
+  {code:"PL-B012-20", name:"BBW-Warm Vanilla Sugar (IMPRESS L15387)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1507127861#gid=1507127861"},
+  {code:"PL-B013-20", name:"BBW-Pure Wonder (IMPRESS L15388)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=942683772#gid=942683772"},
+  {code:"PL-B014-02", name:"BARK TO BASIC (TS36952)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=347458832#gid=347458832"},
+  {code:"PL-B015-20", name:"Berry london", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1780810089#gid=1780810089"},
+  {code:"PL-C001-07", name:"Cannabis", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1814372295#gid=1814372295"},
+  {code:"PL-C002-17", name:"CC Doubleo", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=259718738#gid=259718738"},
+  {code:"PL-C003-10", name:"Cedarwood", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1675036390#gid=1675036390"},
+  {code:"PL-C004-07", name:"Chanel Green", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1982456024#gid=1982456024"},
+  {code:"PL-C005-24", name:"Cherry Blossom", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1994988743#gid=1994988743"},
+  {code:"PL-C006-17", name:"CK One", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=679815051#gid=679815051"},
+  {code:"PL-C007-07", name:"Classic Chloe", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1570029438#gid=1570029438"},
+  {code:"PL-C008-04", name:"Clean", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=512213211#gid=512213211"},
+  {code:"PL-C009-22", name:"Cucumber", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1605303682#gid=1605303682"},
+  {code:"PL-C010-08", name:"Cedarwood Essential Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1518772092#gid=1518772092"},
+  {code:"PL-C011-02", name:"Cucumber Fresh", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=505737256#gid=505737256"},
+  {code:"PL-C012-08", name:"Clove Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=914175370#gid=914175370"},
+  {code:"PL-C013-08", name:"Chinese Red Tea", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=669042795#gid=669042795"},
+  {code:"PL-C014-02", name:"Chanel De Bleu", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1379600705#gid=1379600705"},
+  {code:"PL-C015-02", name:"Caramel Dream", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1376585284#gid=1376585284"},
+  {code:"PL-C016-10", name:"Cinnamon Essential Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=753233460#gid=753233460"},
+  {code:"PL-C017-50", name:"Chance tendre chanell", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1531508424#gid=1531508424"},
+  {code:"PL-C018-46", name:"Collerette", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=69668268#gid=69668268"},
+  {code:"PL-C019-15", name:"Cream me", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=277482074#gid=277482074"},
+  {code:"PL-D001-02", name:"Daisy Love Sky", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1765355785#gid=1765355785"},
+  {code:"PL-D002-20", name:"Dior (IMPRESS K9893)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=924288885#gid=924288885"},
+  {code:"PL-D003-29", name:"Do-Son-EDP", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2039508326#gid=2039508326"},
+  {code:"PL-D004-10", name:"Drowny Green", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1426068835#gid=1426068835"},
+  {code:"PL-D005-10", name:"Drowny Rose & Vanilla", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1859694443#gid=1859694443"},
+  {code:"PL-D006-02", name:"Due So Sexy", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1833351997#gid=1833351997"},
+  {code:"PL-D007-08", name:"Dok Mok Dream", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=327835216#gid=327835216"},
+  {code:"PL-D008-08", name:"Dork Butterfly Pea LF", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=211299618#gid=211299618"},
+  {code:"PL-D009-08", name:"DN.Pure Be Delice W04", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=452887767#gid=452887767"},
+  {code:"PL-D011-08", name:"DORK RATREE", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1149319042#gid=1149319042"},
+  {code:"PL-E001-08", name:"EB.Aver 5th AVA W 96", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=19075598#gid=19075598"},
+  {code:"PL-E002-02", name:"Eclat Lanvin", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1084952657#gid=1084952657"},
+  {code:"PL-E003-10", name:"Encap shampoo", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1529583356#gid=1529583356"},
+  {code:"PL-E004-03", name:"English Pear & Flower", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1819975183#gid=1819975183"},
+  {code:"PL-E004-48", name:"English Pear & Flower 1623613", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2053544040#gid=2053544040"},
+  {code:"PL-E005-19", name:"Eucalyptus Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1401511086#gid=1401511086"},
+  {code:"PL-F001-20", name:"F. ดำ (IMPRESS K9892)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=780612205#gid=780612205"},
+  {code:"PL-F002-07", name:"Fantastic Nite", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1341074302#gid=1341074302"},
+  {code:"PL-F003-08", name:"Flower Mali", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1471439500#gid=1471439500"},
+  {code:"PL-F004-08", name:"Fresh Air", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1161751890#gid=1161751890"},
+  {code:"PL-F005-08", name:"FLOWER DORK LEERAWADEE", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=640350365#gid=640350365"},
+  {code:"PL-F006-08", name:"Fruity Blueberry", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=588023311#gid=588023311"},
+  {code:"PL-F007-08", name:"Fruit Coconut", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1255457588#gid=1255457588"},
+  {code:"PL-F008-02", name:"FURTASTICALLY NICE", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1819368919#gid=1819368919"},
+  {code:"PL-G001-04", name:"Grape & Berry", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=562508925#gid=562508925"},
+  {code:"PL-G002-25", name:"Grape Flavour", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=200095148#gid=200095148"},
+  {code:"PL-G003-50", name:"Gris Deor", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=71653555#gid=71653555"},
+  {code:"PL-H001-08", name:"Heritage Pear", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=919844362#gid=919844362"},
+  {code:"PL-H002-02", name:"Heaven On Earth (TS35367)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2055509985#gid=2055509985"},
+  {code:"PL-H003-03", name:"Honey bee fragance", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1978621327#gid=1978621327"},
+  {code:"PL-I001-33", name:"I:DOL NOW", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=97764025#gid=97764025"},
+  {code:"PL-I002-29", name:"Imagination Fra", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1840340458#gid=1840340458"},
+  {code:"PL-J001-08", name:"Jasmine", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1336687779#gid=1336687779"},
+  {code:"PL-J002-08", name:"Ju.viva jucy w 08", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1151885615#gid=1151885615"},
+  {code:"PL-J003-20", name:"Jazzica (IMPRESS J13152)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=678591794#gid=678591794"},
+  {code:"PL-K001-10", name:"Kare Blue", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1814750149#gid=1814750149"},
+  {code:"PL-K002-08", name:"KY.SPARKING RICHY", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2106159849#gid=2106159849"},
+  {code:"PL-K003-02", name:"Kamin arab", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=102754291#gid=102754291"},
+  {code:"PL-K004-56", name:"KYL Musk", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2032987207#gid=2032987207"},
+  {code:"PL-L001-17", name:"L.12.12 Lacoste", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2052715037#gid=2052715037"},
+  {code:"PL-L002-02", name:"Lavender", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=786642884#gid=786642884"},
+  {code:"PL-L003-03", name:"Lavender Essential Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1765315227#gid=1765315227"},
+  {code:"PL-L004-02", name:"Light Silver", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1558177163#gid=1558177163"},
+  {code:"PL-L005-02", name:"Lovely Green", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1551274227#gid=1551274227"},
+  {code:"PL-L006-10", name:"Luck Silky White Shower", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=134550275#gid=134550275"},
+  {code:"PL-L007-25", name:"Lychee Flavour", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1349071705#gid=1349071705"},
+  {code:"PL-L008-43", name:"Lavender and Chamomile", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=626871257#gid=626871257"},
+  {code:"PL-L009-49", name:"Lychee Flavour", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=897759817#gid=897759817"},
+  {code:"PL-M001-17", name:"Match Point", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1396615338#gid=1396615338"},
+  {code:"PL-M002-25", name:"Melon Flavour", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1991364065#gid=1991364065"},
+  {code:"PL-M003-17", name:"Mercedes-Benz", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=241727239#gid=241727239"},
+  {code:"PL-M004-29", name:"MFK-Baccarat Rouge", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1591292609#gid=1591292609"},
+  {code:"PL-M005-08", name:"Milky", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1995920367#gid=1995920367"},
+  {code:"PL-M006-20", name:"Miss Cherry (IMPRESS J13156)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1505150023#gid=1505150023"},
+  {code:"PL-M007-20", name:"Miss Dior (IMPRESS K9894)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1252016888#gid=1252016888"},
+  {code:"PL-M008-02", name:"Mon Lumiere", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=281430823#gid=281430823"},
+  {code:"PL-M009-02", name:"Moonlight Night", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=199355191#gid=199355191"},
+  {code:"PL-M010-46", name:"Mango 1502044", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=312241223#gid=312241223"},
+  {code:"PL-M011-55", name:"Makham essential oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=23316099#gid=23316099"},
+  {code:"PL-M012-02", name:"My Darling VS (TS36528)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=746555791#gid=746555791"},
+  {code:"PL-M013-02", name:"Matcha maison", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1479387651#gid=1479387651"},
+  {code:"PL-O001-02", name:"Opium Flora Shock", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2118651076#gid=2118651076"},
+  {code:"PL-O002-04", name:"Orange", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1398715263#gid=1398715263"},
+  {code:"PL-O003-02", name:"Ozone Fresh", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1299135140#gid=1299135140"},
+  {code:"PL-O004-08", name:"Orange Grapefruit Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1395738107#gid=1395738107"},
+  {code:"PL-O005-46", name:"Orchid", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=625689270#gid=625689270"},
+  {code:"PL-P001-02", name:"Pantene", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=604659083#gid=604659083"},
+  {code:"PL-P002-20", name:"Passion Paris (IMPRESS J13154)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=828959513#gid=828959513"},
+  {code:"PL-P003-27", name:"Peach", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1739401274#gid=1739401274"},
+  {code:"PL-P004-29", name:"Peony & Blush Suede", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=928960098#gid=928960098"},
+  {code:"PL-P005-30", name:"Peppermint Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=51407047#gid=51407047"},
+  {code:"PL-P005-02", name:"Peppermint", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=83609715#gid=83609715"},
+  {code:"PL-P006-02", name:"Pink Paradoxe", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1902236214#gid=1902236214"},
+  {code:"PL-P007-10", name:"Pipo Strawberry", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=636602668#gid=636602668"},
+  {code:"PL-P007-08", name:"PC.I AM SEXY NITE W 10", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=555491884#gid=555491884"},
+  {code:"PL-P008-25", name:"Peach Flavour", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=850914026#gid=850914026"},
+  {code:"PL-P009-46", name:"Poetry", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1834444752#gid=1834444752"},
+  {code:"PL-P010-02", name:"Pantene Nature", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1962033748#gid=1962033748"},
+  {code:"PL-P011-02", name:"PAWERFUL ATTRACTION (TS36955)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1078427121#gid=1078427121"},
+  {code:"PL-P012-02", name:"PURRFECTLY SWEET (TS36954)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2044429813#gid=2044429813"},
+  {code:"PL-P013-08", name:"PC.I AM SEXY W 09", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=47408037#gid=47408037"},
+  {code:"PL-R001-08", name:"RC. Juicy Pear", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=949240812#gid=949240812"},
+  {code:"PL-R002-08", name:"Riceberry Milk", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=149995323#gid=149995323"},
+  {code:"PL-R003-07", name:"Rice Milk", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1249706529#gid=1249706529"},
+  {code:"PL-R004-17", name:"Rice Milk", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1838772534#gid=1838772534"},
+  {code:"PL-R005-08", name:"Rose", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1786528050#gid=1786528050"},
+  {code:"PL-R006-10", name:"Rose Essential oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=409323241#gid=409323241"},
+  {code:"PL-R007-03", name:"Rose Geranium Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=853999107#gid=853999107"},
+  {code:"PL-R008-02", name:"Rosemarry Fragrance", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1756655854#gid=1756655854"},
+  {code:"PL-S001-08", name:"Sakura", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1213328015#gid=1213328015"},
+  {code:"PL-S002-02", name:"Sexy Berry", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2138180558#gid=2138180558"},
+  {code:"PL-S003-08", name:"Shoku Chinese milk", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=192624549#gid=192624549"},
+  {code:"PL-S004-08", name:"Showkubutsu Apple Green Tea", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=61121288#gid=61121288"},
+  {code:"PL-S005-10", name:"Showkubutsu Pink", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1231055757#gid=1231055757"},
+  {code:"PL-S006-10", name:"Showkubutsu Sakura Hokkaido", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=997996723#gid=997996723"},
+  {code:"PL-S007-02", name:"Star Light", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=68246866#gid=68246866"},
+  {code:"PL-S008-02", name:"Stars of Pink", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1248852749#gid=1248852749"},
+  {code:"PL-S009-08", name:"Stamina Aroma Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1753813011#gid=1753813011"},
+  {code:"PL-S010",    name:"Scandal", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2105570367#gid=2105570367"},
+  {code:"PL-S011-15", name:"Spearmint Flavor (Water-Soluble)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1063700399#gid=1063700399"},
+  {code:"PL-S011-10", name:"Spear Mint Flavour", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1538366160#gid=1538366160"},
+  {code:"PL-S012-46", name:"Sweet Moment", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=57495906#gid=57495906"},
+  {code:"PL-S013-02", name:"Seductive Flower", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1322537040#gid=1322537040"},
+  {code:"PL-S014-02", name:"So love (TS3287)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1205489366#gid=1205489366"},
+  {code:"PL-T001-08", name:"Take Care Pink", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1188305408#gid=1188305408"},
+  {code:"PL-T002-18", name:"Tchae No.4", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1852143051#gid=1852143051"},
+  {code:"PL-T003-02", name:"Tease Candy Noir", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1733643165#gid=1733643165"},
+  {code:"PL-T004-29", name:"TF-Soleil-Blanc", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1413570832#gid=1413570832"},
+  {code:"PL-T005-10", name:"Tea Tree Essential Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1377684551#gid=1377684551"},
+  {code:"PL-V001-07", name:"Vanilla Sugar", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1674386588#gid=1674386588"},
+  {code:"PL-V002-08", name:"VE.Dylan Pure Violet W 22", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1341626993#gid=1341626993"},
+  {code:"PL-V003-08", name:"VI. Angle and Gold", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=346258424#gid=346258424"},
+  {code:"PL-V004-10", name:"Viktoria So Sexy", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=617913333#gid=617913333"},
+  {code:"PL-V005-17", name:"Viktoria Tubtim", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1349169004#gid=1349169004"},
+  {code:"PL-V006-08", name:"VI.Peony Woods W23", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=468164441#gid=468164441"},
+  {code:"PL-V007-08", name:"VI. Vicky Bomshell W10", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1087872877#gid=1087872877"},
+  {code:"PL-V008-08", name:"VI.Wink Dream W 19", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=475718959#gid=475718959"},
+  {code:"PL-V009-02", name:"VS love Spell Unwrapped", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1773075135#gid=1773075135"},
+  {code:"PL-V010-08", name:"VI.Symbol Bombnight", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1309617649#gid=1309617649"},
+  {code:"PL-V011-46", name:"Vie Noire", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=124289523#gid=124289523"},
+  {code:"PL-V012-08", name:"Vanilla", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2000938134#gid=2000938134"},
+  {code:"PL-W001-08", name:"White Rose Of Siam", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2090318075#gid=2090318075"},
+  {code:"PL-W002-02", name:"Woody Intense", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=456696238#gid=456696238"},
+  {code:"PL-W003-08", name:"WHITE TEA", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2131085628#gid=2131085628"},
+  {code:"PL-W004-02", name:"Warm vanilla (TS31927)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=871051300#gid=871051300"},
+  {code:"PL-Y001-17", name:"Ysl Man", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1617026983#gid=1617026983"},
+  {code:"PL-Y002-08", name:"Yarlav Aroma Oil", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2082143953#gid=2082143953"},
+  {code:"PL-Y003-04", name:"Ylang Ylang Fragrance", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1045322451#gid=1045322451"},
+  {code:"PL-Z001-08", name:"ZZ.Candy Fresh", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=661842310#gid=661842310"},
+  // CS series (สีผสม / Colorants)
+  {code:"CS-A001-14", name:"Apricot Orange", nameTh:"สีแอปริคอทออเรนจ์", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=587812609#gid=587812609"},
+  {code:"CS-B/E001-15", name:"Beige Iron Oxides EasyMix™", nameTh:"เบจ ไอรอนออกไซด์ EasyMix™", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1123406288#gid=1123406288"},
+  {code:"CS-B002-15", name:"Black Color", nameTh:"สีดำ (Myskin)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=231983049#gid=231983049"},
+  {code:"CS-B003-04", name:"Black Color", nameTh:"สีดำ (Chemipan)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1804923300#gid=1804923300"},
+  {code:"CS-B004-10", name:"Blue Color", nameTh:"สีน้ำเงิน (KC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=128104268#gid=128104268"},
+  {code:"CS-B005-04", name:"Blue Color", nameTh:"สีน้ำเงิน (Chemipan)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1972817150#gid=1972817150"},
+  {code:"CS-B006-14", name:"Blue-Sea Color 18%", nameTh:"สีน้ำทะเล 18%", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1732942818#gid=1732942818"},
+  {code:"CS-B007-14", name:"Brillant Blue 10% Color", nameTh:"สีน้ำเงิน Brillant Blue 10%", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1419050790#gid=1419050790"},
+  {code:"CS-B008-04", name:"Brown Color", nameTh:"สีน้ำตาล (Chemipan)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2042918331#gid=2042918331"},
+  {code:"CS-B009-10", name:"Brown Color", nameTh:"สีน้ำตาล (KC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1584102789#gid=1584102789"},
+  {code:"CS-B/W010-40", name:"Blue Color (Winner's Sky)", nameTh:"สีน้ำเงิน Winner's Sky", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1633665679#gid=1633665679"},
+  {code:"CS-B/E011-15", name:"Black Iron Oxides EasyMix™", nameTh:"ดำ ไอรอนออกไซด์ EasyMix™", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=307748161#gid=307748161"},
+  {code:"CS-B012-14", name:"Brown Color", nameTh:"สีน้ำตาล (Mildsoap)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1745836974#gid=1745836974"},
+  {code:"CS-C001-15", name:"Carbon Black (Nano)", nameTh:"คาร์บอนแบล็ค (นาโน)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1592064656#gid=1592064656"},
+  {code:"CS-C002-15", name:"Charcoal Bamboo", nameTh:"ถ่านไม้ไผ่", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1801100695#gid=1801100695"},
+  {code:"CS-G001-14", name:"Green Apple Color 25.5%", nameTh:"สีเขียวแอปเปิ้ล 25.5%", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1394834287#gid=1394834287"},
+  {code:"CS-M001-21", name:"LZ6283W Mocha", nameTh:"สีโมคา LZ6283W", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=661185579#gid=661185579"},
+  {code:"CS-O001-15", name:"Orange Color", nameTh:"สีส้ม (Myskin)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=352143521#gid=352143521"},
+  {code:"CS-O002-59", name:"Sunset Yellow Dey", nameTh:"สีเหลืองซันเซ็ต (Maxway)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=62129830#gid=62129830"},
+  {code:"CS-P001-10", name:"Pink Color", nameTh:"สีชมพู (KC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=117028322#gid=117028322"},
+  {code:"CS-P002-14", name:"Pink Color 35%", nameTh:"สีชมพู 35%", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=399448759#gid=399448759"},
+  {code:"CS-P003-14", name:"Pink (Soft Pink) Color", nameTh:"สีชมพูอ่อน (Soft Pink)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1965667191#gid=1965667191"},
+  {code:"CS-R001-04", name:"Red Color", nameTh:"สีแดง (Chemipan)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1274637112#gid=1274637112"},
+  {code:"CS-R002-15", name:"Red Color, CI16225-CI14720", nameTh:"สีแดง CI16225-CI14720", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=516883375#gid=516883375"},
+  {code:"CS-R/E003-15", name:"Red Iron Oxides EasyMix™", nameTh:"แดง ไอรอนออกไซด์ EasyMix™", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=747252472#gid=747252472"},
+  {code:"CS-R004-15", name:"Red no.33 Color", nameTh:"สีแดง no.33", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1313279635#gid=1313279635"},
+  {code:"CS-R005-15", name:"Red no.40 Color", nameTh:"สีแดง no.40", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1463815928#gid=1463815928"},
+  {code:"CS-R006-15", name:"Red no.4 Color", nameTh:"สีแดง no.4", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1920043926#gid=1920043926"},
+  {code:"CS-R007-14", name:"Red Strawberry", nameTh:"สีแดงสตรอเบอร์รี่", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=919115801#gid=919115801"},
+  {code:"CS-R008-15", name:"Red No.17", nameTh:"สีแดง no.17 (Myskin)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=903143175#gid=903143175"},
+  {code:"CS-R008-52", name:"D&C Red 17", nameTh:"D&C Red 17 (Dinop)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1443198949#gid=1443198949"},
+  {code:"CL-R/K009-21", name:"Red101 & 102 CI.77491 (Koellip-919)", nameTh:"Red101 & 102 (Koellip-919)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1002807605#gid=1002807605"},
+  {code:"CS-V001-14", name:"Violet Color", nameTh:"สีม่วง", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1179851598#gid=1179851598"},
+  {code:"CS-Y001-04", name:"Yellow Color", nameTh:"สีเหลือง (Chemipan)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1886678108#gid=1886678108"},
+  {code:"CS-Y/E002-15", name:"Yellow Iron Oxides EasyMix™", nameTh:"เหลือง ไอรอนออกไซด์ EasyMix™", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1626997024#gid=1626997024"},
+  {code:"CS-Y003-15", name:"Yellow no.11 Color", nameTh:"สีเหลือง no.11", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1704765985#gid=1704765985"},
+  {code:"CS-Y004-15", name:"Yellow no.6 Color", nameTh:"สีเหลือง no.6", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1554328629#gid=1554328629"},
+  {code:"CS-Y005-14", name:"Yellow Orange Color", nameTh:"สีเหลืองส้ม", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=339786254#gid=339786254"},
+  {code:"CL-Y/K006-21", name:"Yellow 42 & 43 CI.77492 (Koellip-929)", nameTh:"Yellow 42 & 43 (Koellip-929)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1993512429#gid=1993512429"},
+  {code:"EL-A001-35", name:"Acanthus Ebracteatus Extract", nameTh:"สารสกัดเหงือกปลาหมอ (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1568159445#gid=1568159445"},
+  {code:"EL-A002-35", name:"Aloe Vera Extract", nameTh:"สารสกัดว่านหางจระเข้ (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1423756791#gid=1423756791"},
+  {code:"EL-A003-05", name:"Avocado Extract", nameTh:"สารสกัดอะโวคาโด (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=496280579#gid=496280579"},
+  {code:"EL-A004-42", name:"AcneBusters (UCOS)", nameTh:"", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1765453029#gid=1765453029"},
+  {code:"EL-B001-35", name:"Bambusa Vulgaris Extract", nameTh:"สารสกัดไผ่ซางหม่น (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1797676640#gid=1797676640"},
+  {code:"EL-B002-05", name:"Barley Extract BG", nameTh:"สารสกัดข้าวบาร์เล่ย์ บีจี (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=105631893#gid=105631893"},
+  {code:"EL-B003-05", name:"Biosaccharide Gum-2 (Rhamnosoft HP)", nameTh:"สารสกัดน้ำตาลแรมโนส (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1858273170#gid=1858273170"},
+  {code:"EL-B004-35", name:"Butterfly Pea Extract", nameTh:"สารสกัดดอกอัญชัน (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1494508222#gid=1494508222"},
+  {code:"EL-B004-54", name:"Butterfly Pea Extract", nameTh:"สารสกัดดอกอัญชัน (กสิกร)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1296088963#gid=1296088963"},
+  {code:"EL-B005-21", name:"Black Pearl Extract", nameTh:"สารสกัดไข่มุกดำ (Rosrin)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=132267164#gid=132267164"},
+  {code:"EL-C001-35", name:"Camellia Sinensis Extract", nameTh:"สารสกัดใบชาเมี่ยง (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2139216897#gid=2139216897"},
+  {code:"EL-C001-54", name:"Camellia Sinensis Extract", nameTh:"สารสกัดใบชาเมี่ยง (กสิกร)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1418180045#gid=1418180045"},
+  {code:"EL-C002-35", name:"Carrot Extract", nameTh:"สารสกัดแครอท (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1819050501#gid=1819050501"},
+  {code:"EL-C003-35", name:"Centella Asiatica Extract", nameTh:"สารสกัดใบบัวบก (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1005051532#gid=1005051532"},
+  {code:"EL-C004-05", name:"Centella Asiatica Extract", nameTh:"สารสกัดใบบัวบก (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=326218357#gid=326218357"},
+  {code:"ES-C004-15", name:"Centella Asiatica Extract (Madecassoside 90%)", nameTh:"สารสกัดจากใบบัวบก", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1375481216#gid=1375481216"},
+  {code:"EL-C005-35", name:"Centotheca Lappacea Extract", nameTh:"สารสกัดหญ้ารีแพร์ (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1375481216#gid=1375481216"},
+  {code:"EL-C005-05", name:"Centotheca Lappacea Extract", nameTh:"สารสกัดหญ้ารีแพร์ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=531778996#gid=531778996"},
+  {code:"EL-C006-05", name:"Chamomile Flower Extract", nameTh:"สารสกัดดอกคาร์โมมายล์ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1753254549#gid=1753254549"},
+  {code:"EL-C007-05", name:"Cherry Blossom Extract / Prunus Serrulata Flower Extract", nameTh:"สารสกัดดอกซากุระ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1996575608#gid=1996575608"},
+  {code:"EL-C008-35", name:"Chompoo Extract", nameTh:"สารสกัดชมพู่ (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=946049200#gid=946049200"},
+  {code:"EL-C009-05", name:"Clinacanthus Nutans Leaf Extract", nameTh:"สารสกัดพญายอ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=201344531#gid=201344531"},
+  {code:"EL-C010-05", name:"Coffee Extract", nameTh:"สารสกัดกาแฟ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1710418213#gid=1710418213"},
+  {code:"EL-C/A011-13", name:"Commiphora Myrrha Resin Extract, Usnea barbata Extract (Akowell Fresh)", nameTh:"(Mamachem)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=876381038#gid=876381038"},
+  {code:"EL-C/C012-41", name:"CROTON LECHLERI RESIN EXTRACT, SYMPHYTUM OFFICINALE ROOT EXTRACT (Cikaderm V)", nameTh:"สารสกัดต้นเลือดมังกร (JR Serv)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=993240886#gid=993240886"},
+  {code:"EL-C013-05", name:"Cucumber Extract", nameTh:"สารสกัดแตงกวา (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=783101091#gid=783101091"},
+  {code:"EL-C014-35", name:"Curcumin Extract", nameTh:"สารสกัดขมิ้นชัน (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1109730386#gid=1109730386"},
+  {code:"EL-C/C015-13", name:"Cystoseira Tamariscifolia Extract (Cybright GP)", nameTh:"สารสกัดสาหร่ายสีรุ้ง (Mamachem)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1191797316#gid=1191797316"},
+  {code:"EL-C016-05", name:"Camellia Sinensis Leaf Extract", nameTh:"สารสกัดใบชาเขียว (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1161469502#gid=1161469502"},
+  {code:"EL-C/C017-03", name:"Cistus Monspeliensis Flower/Leaf/Stem Extract", nameTh:"สารสกัดจากดอกกุหลาบมอร็อคโค", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1905900198#gid=1905900198"},
+  {code:"EL-C018-54", name:"Cymbopogon Nardus (Citronella) Extract", nameTh:"สารสกัดตะไคร้หอม กสิกร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=111812910#gid=111812910"},
+  {code:"EL-C/B019-21", name:"Chicory Extract (Biolin)", nameTh:"สารสกัดจากรากชิโครี่", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=360316367#gid=360316367"},
+  {code:"EL-C020-05", name:"Cucumis Melo Fruit Extract", nameTh:"สารสกัดแคนตาลูป บีจี (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=578148259#gid=578148259"},
+  {code:"EL-D001-05", name:"Orchid Extract / Dendrobium Phalaenopsis Flower Extract", nameTh:"สารสกัดกล้วยไม้ บีจี (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1095159745#gid=1095159745"},
+  {code:"EL-D002-36", name:"Dendrobium Sulcatum Lindl.", nameTh:"สารสกัดเอื้องจำปาน่าน (UP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1242331467#gid=1242331467"},
+  {code:"EL-D003-13", name:"Dictyopteris Membranacea Extract (3M3 lighteris G)", nameTh:"สารสกัดสาหร่ายสีน้ำตาล (Mamachem)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1644401484#gid=1644401484"},
+  {code:"EL-E001-35", name:"Eclipta Prostrata Leaf Extract", nameTh:"สารสกัดกะเม็ง (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1462711212#gid=1462711212"},
+  {code:"EL-G001-35", name:"Ginger Extract", nameTh:"สารสกัดขิง (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=974587758#gid=974587758"},
+  {code:"EL-G001-53", name:"Ginger Extract", nameTh:"สารสกัดขิง (Pcrc)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1355087661#gid=1355087661"},
+  {code:"EL-G002-05", name:"Ginger Extract", nameTh:"สารสกัดขิง (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1355087661#gid=1355087661"},
+  {code:"EL-G003-05", name:"Goat's Milk Extract / Carprae Lac Extract", nameTh:"สารสกัดน้ำนมแพะ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1111044485#gid=1111044485"},
+  {code:"EL-G004-05", name:"Guava Leaf Extract BG", nameTh:"สารสกัดใบฝรั่ง (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1527701445#gid=1527701445"},
+  {code:"EL-G005-35", name:"Gymnema Sylvestre Leaf Extract", nameTh:"สารสกัดใบเชียงดา (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=690609525#gid=690609525"},
+  {code:"EL-G006-05", name:"Green Tea Extract", nameTh:"สารสกัดชาเขียว (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=687068199#gid=687068199"},
+  {code:"EL-H001-05", name:"Hesperethusa Crenulata Bark Extract (Thanaka Extract)", nameTh:"สารสกัดทานาคา (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1838545043#gid=1838545043"},
+  {code:"EL-H002-36", name:"Honey (ธัญญา)", nameTh:"น้ำผึ้ง (UP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1797258170#gid=1797258170"},
+  {code:"EL-H003-36", name:"Honey (บ้านอิงหลวง)", nameTh:"น้ำผึ้ง (UP)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1019257046#gid=1019257046"},
+  {code:"EL-H/G004-03", name:"Hydrolyzed Wheat Protein (Gluadin WLM BENZ)", nameTh:"โปรตีนสกัดจากข้าวสาลี", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=563944058#gid=563944058"},
+  {code:"EL-H/M005-03", name:"Honey Extract (Melhydran LS 9876)", nameTh:"สารสกัดน้ำผึ้ง", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=776599795#gid=776599795"},
+  {code:"EL-K001-05", name:"Kaffir lime extract / Citrus Hystrix Peel Extract", nameTh:"สารสกัดมะกรูด", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1224624544#gid=1224624544"},
+  {code:"EL-L001-05", name:"Licorice Extract", nameTh:"สารสกัดชะเอมเทศ", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1703059411#gid=1703059411"},
+  {code:"EL-L002-05", name:"Litsea Glutinosa Leaf Extract", nameTh:"", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=451891281#gid=451891281"},
+  {code:"ES-L/P003-03", name:"Lactobacillus Ferment (Postbiolift PW)", nameTh:"", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1636218594#gid=1636218594"},
+  {code:"EL-M001-05", name:"Mahaad Extract / Artocarpus Lakoocha Wood Extract", nameTh:"", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=593320195#gid=593320195"},
+  {code:"EL-M002-05", name:"Marigold Flower Extract", nameTh:"", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1161054426#gid=1161054426"},
+  {code:"EL-M003-05", name:"Mixed fruits extract with 44% AHAs DD", nameTh:"", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=138047868#gid=138047868"},
+  {code:"EL-M004-05", name:"Mix Red Berry Extract", nameTh:"สารสกัดมิกซ์เรดเบอรี่ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=647920376#gid=647920376"},
+  {code:"EL-M005-05", name:"Momordica Cochinchinensis Fruit Extract (Gac Fruit Extract)", nameTh:"สารสกัดฟักข้าว (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1710657210#gid=1710657210"},
+  {code:"EL-M006-05", name:"Mangosteen Peel Extract", nameTh:"สารสกัดเปลือกมังคุด (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=388552176#gid=388552176"},
+  {code:"EL-M007-05", name:"Malus Domestica Fruit Extract", nameTh:"สารสกัดแอปเปิ้ล (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1322231065#gid=1322231065"},
+  {code:"EL-M008-05", name:"Mulberry Extract", nameTh:"สารสกัดมัลเบอรี่ / ลูกหม่อน", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1241766575#gid=1241766575"},
+  {code:"EL-M009-54", name:"Mak Kuang Extract", nameTh:"สารสกัดมะแขว่น กสิกร", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1435119569#gid=1435119569"},
+  {code:"EL-N001-05", name:"Nelumbo Nucifera Stamen Extract", nameTh:"สารสกัดดอกบัวหลวง (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=418411628#gid=418411628"},
+  {code:"EL-N/M002-03", name:"Natural Skin Microflora Controller (MC-EQ Micro)", nameTh:"สารสกัดพรีไบโอติกส์จากจิงจูฉ่าย", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=580558710#gid=580558710"},
+  {code:"EL-O001-05", name:"Oat Extract", nameTh:"สารสกัดข้าวโอ๊ต (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=63153443#gid=63153443"},
+  {code:"EL-O002-05", name:"Orange Peel Extract", nameTh:"สารสกัดเปลือกส้ม (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=173624630#gid=173624630"},
+  {code:"EL-P001-05", name:"Panax Ginseng Extract", nameTh:"สารสกัดโสม (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1936584822#gid=1936584822"},
+  {code:"EL-P002-05", name:"Papaya Extract", nameTh:"สารสกัดมะละกอ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2037887673#gid=2037887673"},
+  {code:"EL-P003-13", name:"Persimmon Fruit Juice Ferment Extract (DeoMax Liquid)", nameTh:"สารสกัดลูกพลับ (Mamachem)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1318758972#gid=1318758972"},
+  {code:"EL-P004-05", name:"Pineapple Extract / Ananas Sativus Fruit Extract", nameTh:"สารสกัดสับปะรด (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=782914275#gid=782914275"},
+  {code:"EL-P005-05", name:"Pomegranate Extract", nameTh:"สารสกัดเปลือกทับทิม (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=36596852#gid=36596852"},
+  {code:"EL-P006-35", name:"Pueraria Extract", nameTh:"สารสกัดกวาวเครือขาว (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=100580205#gid=100580205"},
+  {code:"ES-P007-39", name:"Phycocyanin Powder", nameTh:"ไฟโคไซยานิน", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=989870046#gid=989870046"},
+  {code:"EL-P008-54", name:"Plai Extract / Zingiber Cassumunar Root Extract", nameTh:"สารสกัดไพล (กสิกร)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=819144105#gid=819144105"},
+  {code:"EL-R001-05", name:"Radish Extract", nameTh:"สารสกัดหัวไชเท้า (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=819144105#gid=819144105"},
+  {code:"EL-R002-05", name:"Red Bell Pepper Extract / Capsicum Annuum Fruit Extract", nameTh:"สารสกัดระฆังแดง (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=787384485#gid=787384485"},
+  {code:"EL-R003-35", name:"Rice Milk Extract", nameTh:"สารสกัดนมข้าว (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1409595733#gid=1409595733"},
+  {code:"EL-R004-05", name:"Roselle Extract", nameTh:"สารสกัดกระเจี๊ยบแดง (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=787943322#gid=787943322"},
+  {code:"EL-R005-05", name:"Rosemarry Extract", nameTh:"สารสกัดโรสแมรี่ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1918483551#gid=1918483551"},
+  {code:"EL-R006-05", name:"Rose Flower Extract (India)", nameTh:"สารสกัดกุหลาบ(อินเดีย) (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1938055533#gid=1938055533"},
+  {code:"EL-S/E001-13", name:"Saccharide Isomerate (EPS BRIGHT P)", nameTh:"สารสกัดข้าวสาลี (Mamachem)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1431051333#gid=1431051333"},
+  {code:"EL-S002-05", name:"Shallot Extract", nameTh:"สารสกัดหอมแดง (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1748134424#gid=1748134424"},
+  {code:"EL-S003-05", name:"Shatavari Extract", nameTh:"สารสกัดรากสามสิบ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1637761715#gid=1637761715"},
+  {code:"EL-S004-10", name:"Silk Protein Extract", nameTh:"สารสกัดโปรตีนรังไหม (KC)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1669244822#gid=1669244822"},
+  {code:"EL-S005-05", name:"Soybean Extract", nameTh:"สารสกัดถั่วเหลือง (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=421518114#gid=421518114"},
+  {code:"EL-S006-35", name:"Star Fruit Extract", nameTh:"สารสกัดมะเฟือง (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=22365544#gid=22365544"},
+  {code:"EL-S007-05", name:"Strawberry extract", nameTh:"สารสกัดสตอเบอร์รี่ (DD)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1636053796#gid=1636053796"},
+  {code:"EL-S008-10", name:"Stemona Extract Liquid", nameTh:"สารสกัดหนอนตายหยาก KC", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1701877915#gid=1701877915"},
+  {code:"EL-S009-03", name:"Schizandra Berry (Sweetone Bio)", nameTh:"", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=673736046#gid=673736046"},
+  {code:"EL-S010-15", name:"Snail Secretion Filtrate", nameTh:"เมือกหอยทาก", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=991148102#gid=991148102"},
+  {code:"EL-S011-34", name:"Sugarcane Extract", nameTh:"สารสกัดอ้อย", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=2069267346#gid=2069267346"},
+  {code:"EL-T001-35", name:"Thongphanchang (Rhinacanthus Extract)", nameTh:"สารสกัดทองพันชั่ง (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1659985407#gid=1659985407"},
+  {code:"EL-T002-35", name:"Tiliacora Triandra Extract", nameTh:"สารสกัดใบย่านาง (ชีววิถี)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1249113769#gid=1249113769"},
+  {code:"EL-T003-03", name:"Tomato Extract", nameTh:"สารสกัดมะเขือเทศ", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=599315978#gid=599315978"},
+  {code:"EL-T/M004-01", name:"Tremella Fuciformis (Mushroom) Extract (MC-Tremella Sense Moist)", nameTh:"สารสกัดเห็ดหูหนูขาว (Catalite)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1962078521#gid=1962078521"},
+  {code:"EL-W001-19", name:"Witch Hazel", nameTh:"วิซฮาเซล (Phitsanuchemicals)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1666541953#gid=1666541953"},
+  {code:"EL-W001-21", name:"Witch Hazel", nameTh:"วิซฮาเซล (RR)", link:"https://docs.google.com/spreadsheets/d/1-8bBErx1f90ALd0f9GTaX_MnYXS9yWQ0/edit?gid=1598188984#gid=1598188984"},
+];
+
+// ===== State =====
+var acResults = [];
+var acIndex = -1;
+var currentType = 'RM';
+
+// ===== Elements =====
+var searchEl = document.getElementById('inSearch');
+var acList   = document.getElementById('acList');
+
+searchEl.addEventListener('input', onSearch);
+searchEl.addEventListener('keydown', onKeyNav);
+
+document.addEventListener('touchstart', function(e){
+  if(!e.target.closest('#acList') && !e.target.closest('#inSearch')) closeList();
+},{passive:true});
+document.addEventListener('mousedown', function(e){
+  if(!e.target.closest('#acList') && !e.target.closest('#inSearch')) closeList();
+});
+
+function closeList(){ acList.classList.remove('open'); acIndex=-1; }
+
+function onSearch(){
+  var q = searchEl.value.trim().toLowerCase();
+  if(!q){ closeList(); clearFields(); return; }
+  acResults = CHEMICALS.filter(function(c){
+    return c.name.toLowerCase().indexOf(q)!==-1 || c.code.toLowerCase().indexOf(q)!==-1
+      || (c.nameTh && c.nameTh.indexOf(q)!==-1);
+  }).slice(0,12);
+  renderList();
+}
+
+function renderList(){
+  if(!acResults.length){
+    acList.innerHTML='<div class="ac-empty">ไม่พบสารในระบบ</div>';
+    acList.classList.add('open');
+    clearFields();
+    return;
+  }
+  acList.innerHTML = acResults.map(function(c,i){
+    return '<div class="ac-item" data-i="'+i+'">'
+      +'<div class="ac-name">'+escHtml(c.name)+(c.nameTh ? ' <span style="color:var(--accent3);font-size:.8em">'+escHtml(c.nameTh)+'</span>' : '')+'</div>'
+      +'<div class="ac-code">'+escHtml(c.code)+'</div>'
+      +'</div>';
+  }).join('');
+  acList.querySelectorAll('.ac-item').forEach(function(el){
+    el.addEventListener('touchend',function(e){ e.preventDefault(); selectItem(parseInt(el.dataset.i)); });
+    el.addEventListener('click',function(){ selectItem(parseInt(el.dataset.i)); });
+  });
+  acList.classList.add('open');
+  highlightItem();
+}
+
+function escHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function highlightItem(){
+  acList.querySelectorAll('.ac-item').forEach(function(el,i){
+    el.classList.toggle('selected', i===acIndex);
+  });
+}
+
+function selectItem(i){
+  var item = acResults[i];
+  if(!item) return;
+  searchEl.value = item.name;
+  document.getElementById('inCode').value = item.code;
+  document.getElementById('inName').value = item.name;
+  document.getElementById('inNameTh').value = item.nameTh || '';
+  document.getElementById('inLink').value = item.link;
+  document.getElementById('inSupplier').value = getSupplier(item.code);
+  document.getElementById('matchedBadge').classList.remove('hidden');
+  closeList();
+  update();
+  setTimeout(function(){
+    var preview = document.querySelector('.preview-wrap');
+    if(preview) preview.scrollIntoView({behavior:'smooth',block:'start'});
+  },200);
+}
+
+function onKeyNav(e){
+  if(!acList.classList.contains('open')) return;
+  if(e.key==='ArrowDown'){ e.preventDefault(); acIndex=Math.min(acIndex+1,acResults.length-1); highlightItem(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); acIndex=Math.max(acIndex-1,0); highlightItem(); }
+  else if(e.key==='Enter'){ e.preventDefault(); selectItem(acIndex>=0?acIndex:0); }
+  else if(e.key==='Escape'){ closeList(); }
+}
+
+function setType(el){
+  document.querySelectorAll('.type-pill').forEach(function(p){ p.classList.remove('active'); });
+  el.classList.add('active');
+  currentType = el.dataset.type;
+  update();
+}
+
+function update(){
+  var code = document.getElementById('inCode').value || '—';
+  var name = document.getElementById('inName').value || '—';
+  var nameTh = document.getElementById('inNameTh').value || '';
+  var link = document.getElementById('inLink').value;
+  var supplier = document.getElementById('inSupplier').value || '—';
+  var poDate = document.getElementById('inPoDate').value;
+  var qty = document.getElementById('inQty').value.trim();
+  var lot = document.getElementById('inLot').value.trim();
+
+  document.getElementById('dispCode').textContent = code;
+  document.getElementById('dispName').textContent = name;
+  document.getElementById('dispNameTh').textContent = nameTh || '—';
+  document.getElementById('dispSupplier').textContent = supplier;
+  document.getElementById('dispFooter').textContent = code + ' · ' + name;
+  document.getElementById('dispBadge').textContent = currentType;
+
+  // PO date display — format dd/mm/yyyy (CE) manually to avoid locale year bugs
+  var poDisplay = '—';
+  if(poDate){
+    var parts = poDate.split('-'); // yyyy-mm-dd from input[type=date]
+    if(parts.length === 3){
+      poDisplay = parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+  }
+  document.getElementById('dispPoDate').textContent = poDisplay;
+  document.getElementById('dispQty').textContent = qty || '—';
+  document.getElementById('dispLot').textContent = lot || '—';
+
+  var hasData = code !== '—';
+  document.getElementById('statusText').textContent = hasData
+    ? 'พบสาร: ' + code
+    : 'รอการค้นหาสาร...';
+
+  var qrData = link || ('รหัสสาร: '+code+' ชื่อสาร: '+name);
+  var qrEl = document.getElementById('qrCanvas');
+  qrEl.innerHTML = '';
+  new QRCode(qrEl, {
+    text: qrData,
+    width: 96,
+    height: 96,
+    colorDark: '#000000',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+
+  // Info card
+  var infoCard = document.getElementById('infoCard');
+  if(hasData){
+    infoCard.style.display = 'block';
+    document.getElementById('infoCode').textContent = code;
+    document.getElementById('infoName').textContent = name;
+    document.getElementById('infoNameTh').textContent = nameTh || '—';
+    document.getElementById('infoSupplier').textContent = supplier;
+    document.getElementById('infoPoDate').textContent = poDisplay;
+    document.getElementById('infoQty').textContent = qty || '—';
+    document.getElementById('infoLot').textContent = lot || '—';
+    var linkEl = document.getElementById('infoLink');
+    if(link){ linkEl.href = link; linkEl.textContent = 'เปิดเอกสาร SDS →'; }
+    else { linkEl.href = '#'; linkEl.textContent = '—'; }
+    // Stock button
+    var btnStock = document.getElementById('btnStock');
+    if(link){
+      btnStock.href = link;
+      btnStock.removeAttribute('onclick');
+      btnStock.classList.remove('disabled');
+      btnStock.style.display = 'flex';
+    } else {
+      btnStock.href = '#';
+      btnStock.classList.add('disabled');
+    }
+  } else {
+    infoCard.style.display = 'none';
+  }
+}
+
+function clearFields(){
+  document.getElementById('inCode').value='';
+  document.getElementById('inName').value='';
+  document.getElementById('inNameTh').value='';
+  document.getElementById('inLink').value='';
+  document.getElementById('inSupplier').value='';
+  document.getElementById('inPoDate').value='';
+  document.getElementById('inQty').value='';
+  document.getElementById('inLot').value='';
+  document.getElementById('matchedBadge').classList.add('hidden');
+  update();
+}
+
+function resetForm(){
+  searchEl.value='';
+  document.querySelectorAll('.type-pill').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelector('.type-pill[data-type="RM"]').classList.add('active');
+  currentType = 'RM';
+  closeList();
+  clearFields();
+}
+
+update();
+</script>
+</body>
+</html>
+<script>
+// ===== Modal เพิ่มสาร =====
+function openAddModal(){
+  document.getElementById('addModal').classList.add('open');
+  ['newCode','newName','newNameTh','newSupplier','newLink'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('addError').style.display = 'none';
+  document.getElementById('addSuccess').style.display = 'none';
+  document.getElementById('btnConfirmAdd').disabled = true;
+  setTimeout(function(){ document.getElementById('newCode').focus(); }, 100);
+}
+
+function closeAddModal(event){
+  if(event && event.target !== document.getElementById('addModal')) return;
+  document.getElementById('addModal').classList.remove('open');
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') document.getElementById('addModal').classList.remove('open');
+});
+
+function validateAddForm(){
+  var code = document.getElementById('newCode').value.trim();
+  var name = document.getElementById('newName').value.trim();
+  var supplier = document.getElementById('newSupplier').value.trim();
+  document.getElementById('btnConfirmAdd').disabled = !(code && name && supplier);
+}
+
+function confirmAddChemical(){
+  var code = document.getElementById('newCode').value.trim();
+  var name = document.getElementById('newName').value.trim();
+  var nameTh = document.getElementById('newNameTh').value.trim();
+  var supplier = document.getElementById('newSupplier').value.trim();
+  var link = document.getElementById('newLink').value.trim();
+
+  var errEl = document.getElementById('addError');
+  var sucEl = document.getElementById('addSuccess');
+  errEl.style.display = 'none';
+  sucEl.style.display = 'none';
+
+  if(!code || !name || !supplier){
+    errEl.textContent = '⚠ กรุณากรอกรหัสสาร ชื่อสาร และผู้จำหน่ายให้ครบ';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  var dup = CHEMICALS.find(function(c){ return c.code.toLowerCase() === code.toLowerCase(); });
+  if(dup){
+    errEl.textContent = '⚠ รหัสสาร "' + code + '" มีในระบบแล้ว';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  CHEMICALS.push({ code: code, name: name, nameTh: nameTh, link: link });
+
+  var searchEl2 = document.getElementById('inSearch');
+  searchEl2.value = name;
+  document.getElementById('inCode').value = code;
+  document.getElementById('inName').value = name;
+  document.getElementById('inNameTh').value = nameTh;
+  document.getElementById('inLink').value = link;
+  document.getElementById('inSupplier').value = supplier;
+  document.getElementById('matchedBadge').classList.remove('hidden');
+  update();
+
+  sucEl.textContent = '✓ เพิ่ม "' + name + '" สำเร็จ! โหลดข้อมูลลงฟอร์มแล้ว';
+  sucEl.style.display = 'block';
+
+  setTimeout(function(){
+    document.getElementById('addModal').classList.remove('open');
+    var preview = document.querySelector('.preview-wrap');
+    if(preview) preview.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 1400);
+}
+</script>
